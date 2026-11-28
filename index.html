@@ -725,10 +725,11 @@ function head(d,e){
  const tm=x=>{const lg=x.team?.logos?.[0]?.href||fallback(e.lg,x.team?.id)?.logo;return`<div>${lg?`<img src="${esc(lg)}" alt="" onerror="this.remove()">`:''}${rk(x)}${esc(x.team?.displayName)}</div>`};
  let h=`<div class="big">${tm(o[0])}<span class="n">${esc(sc(o[0]))}–${esc(sc(o[1]))}</span>${tm(o[1])}</div>`;
  h+=`<div class="meta">${esc(new Date(e.date).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))} · ${esc(e.comp)}</div>`;
- if(e.sp!=='soccer'&&o[0].linescores?.length){
+ // rugby: ESPN sends no per-half scoring (every match arrives as 0 | full score | 0 | 0), so a half-by-half table would be wrong. The header score stands alone.
+ if(e.sp!=='soccer'&&e.sp!=='rugby'&&o[0].linescores?.length){
   const n=o[0].linescores.length;
   // column labels per sport: innings (extras numbered), periods (OT/SO), or quarters (OT)
-  const lab=i=>e.sp==='rugby'?(i===0?'1H':i===1?'2H':'ET'):e.sp==='baseball'?String(i+1):e.sp==='hockey'?(i<3?String(i+1):i===3?'OT':'SO'):(i<4?'Q'+(i+1):'OT');
+  const lab=i=>e.sp==='baseball'?String(i+1):e.sp==='hockey'?(i<3?String(i+1):i===3?'OT':'SO'):(i<4?'Q'+(i+1):'OT');
   h+=`<div class="tw"><table><tr><th></th>${o[0].linescores.map((_,i)=>`<th>${lab(i)}</th>`).join('')}<th>T</th></tr>`+o.map(x=>`<tr><td>${esc(x.team?.abbreviation)}</td>${(x.linescores||[]).slice(0,n).map(l=>`<td>${esc(l.displayValue)}</td>`).join('')}<td><b>${esc(sc(x))}</b></td></tr>`).join('')+'</table></div>'}
  return h}
 function stats(ts,n,pre){
