@@ -30,6 +30,8 @@ html.lock,html.lock body{overflow:hidden;height:100%}
 .tab{min-width:0;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:12px;padding:10px 4px;font:700 14px system-ui;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:7px}
 .tab span:not(.hint){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.tab.lift{transform:scale(1.06);box-shadow:0 6px 16px rgba(0,0,0,.28);z-index:2;position:relative;transition:transform .12s}
+.tab{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tab.on{color:var(--ink);border-color:var(--c);box-shadow:inset 0 -3px 0 var(--c)}
 .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin:18px 0 12px}
 .seg button{flex:1;border:0;background:transparent;color:var(--mute);padding:9px 4px;border-radius:10px;font:700 14px system-ui;font-family:inherit}
@@ -304,8 +306,8 @@ function row(e,next){
  else r=`<span class="tm">${tm}</span>`;
  return`<button class="row${next?' next':''}" data-k="${esc(k)}"><div class="dt"><b>${wd}</b>${dd}</div><div class="mid">${e.ol?`<img src="${esc(e.ol)}" alt="" onerror="this.remove()">`:''}<div><b>${e.home?'vs':'at'} ${e.or?`<small class="rk">#${e.or}</small> `:''}${esc(e.on)}</b><span>${esc(e.comp)}${e.wk?' · Wk '+e.wk:''}</span></div></div>${r}</button>`}
 let view=ls.get('ft_view','up');
-// Matches you opened while they were still LIVE. They count as revealed (their score showed), but once finished they still deserve the
-// "Latest result" spot until you open them again. Only ever the single most recent finished match is pinned, so nothing piles up.
+// Matches revealed in place but not yet OPENED: either tapped once on the home screen (score appears where it is), or opened while still live.
+// They keep the "Latest result" spot until you open them (the next tap). Only ever the single most recent finished match is pinned, so nothing piles up.
 let liveSeen=new Set(ls.get('ft_live',[]));
 const saveLive=()=>ls.set('ft_live',[...liveSeen].slice(-40));
 const pin={};
@@ -321,6 +323,15 @@ const tabShort=t=>t.sn||t.n;
 function fitTabs(){
  document.querySelectorAll('#tabs .tab>span:not(.hint)').forEach(s=>{s.textContent=s.dataset.f;if(s.scrollWidth>s.clientWidth+1&&s.dataset.s&&s.dataset.s!==s.dataset.f)s.textContent=s.dataset.s})}
 let fitT=0;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitTabs,80)});
+async function backfillColor(){
+ // only teams whose color was a stand-in, and that you have not recolored yourself. Also teams saved before this marker existed that sit on a palette color
+ // AND whose league is one where ESPN is known to omit colors (inactive/renamed teams): the correction asks ESPN once and only changes it if ESPN has a real color.
+ const bad=TEAMS.filter(t=>!t.colorSet&&(t.standIn||(PAL.includes(t.c)&&t.checked!==1)));if(!bad.length)return;let changed=false;
+ await Promise.all(bad.map(async t=>{const i=await teamInfo(t.sp,t.lg[0],t.id);if(!i)return;
+  const c=pickColor(t.sp,{id:t.id,c:i.c,a:i.a},new Set(),t.lg[0]);
+  t.checked=1;
+  if(c&&!PAL.includes(c)){t.c=c;t.standIn=0;changed=true}}));
+ saveTeams();if(changed)render()}
 async function backfillShort(){
  const need=TEAMS.filter(t=>!t.sn);if(!need.length)return;
  const lgs=[...new Set(need.map(t=>t.sp+'|'+t.lg[0]))];let changed=false;
@@ -349,7 +360,24 @@ function render(){
   const L=view==='up'?up:pa;
   h+=L.length?L.map((e,i)=>row(e,view==='up'&&i===0)).join(''):`<div class="note">${view==='up'?'No upcoming games listed yet.':'No earlier results yet.'}</div>`}
  $('#list').innerHTML=h}
-$('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){if(b.dataset.t===cur){const t=TEAMS.find(x=>x.k===cur);if(t)openStandings(cur,defCtx(t));return}cur=b.dataset.t;ls.set('ft_tab',cur);render();scrollTo(0,0)}};
+// A quick tap still switches teams (and a second tap opens standings), and the page still scrolls normally. Only a press-and-HOLD (0.45s)
+// picks a button up; then dragging over another button moves it there. The new order is saved on release.
+const moveTeam=(k,toIdx)=>{const i=TEAMS.findIndex(t=>t.k===k);if(i<0||toIdx<0||toIdx>=TEAMS.length||i===toIdx)return false;const[t]=TEAMS.splice(i,1);TEAMS.splice(toIdx,0,t);saveTeams();return true};
+let tabJustDragged=false;
+{let hold=0,drag=null,sx=0,sy=0,moved=false;
+ const tabEls=()=>[...document.querySelectorAll('#tabs .tab')];
+ const clear=()=>{clearTimeout(hold);hold=0;if(drag){drag.el.classList.remove('lift');drag=null}};
+ const idxAt=(x,y)=>{const els=tabEls();for(let i=0;i<els.length;i++){const r=els[i].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return i}return-1};
+ $('#tabs').addEventListener('touchstart',e=>{const el=e.target.closest?.('.tab');if(!el||!e.touches?.length)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;moved=false;
+  clearTimeout(hold);hold=setTimeout(()=>{drag={el,k:el.dataset.t};el.classList.add('lift');if(navigator.vibrate)try{navigator.vibrate(12)}catch{}},450)},{passive:true});
+ $('#tabs').addEventListener('touchmove',e=>{const t0=e.touches?.[0];if(!t0)return;
+  if(!drag){if(Math.abs(t0.clientX-sx)>8||Math.abs(t0.clientY-sy)>8){clearTimeout(hold);hold=0}return}   // moved before the hold finished: it is a scroll, not a drag
+  e.preventDefault();moved=true;
+  const to=idxAt(t0.clientX,t0.clientY);if(to>=0&&moveTeam(drag.k,to)){render();const el=tabEls().find(x=>x.dataset.t===drag.k);if(el){drag.el=el;el.classList.add('lift')}}},{passive:false});
+ const end=()=>{if(drag&&moved){tabJustDragged=true;setTimeout(()=>{tabJustDragged=false},350)}clear()};
+ $('#tabs').addEventListener('touchend',end);$('#tabs').addEventListener('touchcancel',end);
+}
+$('#tabs').onclick=e=>{if(tabJustDragged)return;const b=e.target.closest('[data-t]');if(b){if(b.dataset.t===cur){const t=TEAMS.find(x=>x.k===cur);if(t)openStandings(cur,defCtx(t));return}cur=b.dataset.t;ls.set('ft_tab',cur);render();scrollTo(0,0)}};
 const th=$('#th');
 function setTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='dark'?'#14161a':'#f3f2ef';ls.set('ft_theme',t)}
 setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
@@ -461,18 +489,23 @@ function pickColor(sp,t,used,league){
 // build a followed-team record. Soccer clubs follow their league plus its usual cups/Europe.
 function mkTeam(sp,lg,t){
  const k=`${sp}:${lg}:${t.id}`,used=new Set(TEAMS.map(x=>x.c)),c=pickColor(sp,t,used,lg);
- return{k,n:t.n,sn:t.s||'',id:Number(t.id),sp,lg:sp==='soccer'?[lg,...(SOCCER_EXTRA[lg]||[])]:[lg],c}}
+ // stand-in: the color came from the generic palette because ESPN (and our reference tables) had none; it can be corrected later
+ return{k,n:t.n,sn:t.s||'',id:Number(t.id),sp,lg:sp==='soccer'?[lg,...(SOCCER_EXTRA[lg]||[])]:[lg],c,...(PAL.includes(c)&&!BRAND[sp==='soccer'?Number(t.id):'x']&&!/^#[0-9a-f]{6}$/i.test(t.c||'')&&!/^#[0-9a-f]{6}$/i.test(t.a||'')?{standIn:1}:{})}}
 // ESPN's own record for one team (color, alternate color, short name). Used when the picker list came without them.
 async function teamInfo(sp,lg,id){
  try{const d=await j(`${API}${sp}/${lg}/teams/${id}`),t=d.team||{};
   return{c:t.color?'#'+t.color:'',a:t.alternateColor?'#'+t.alternateColor:'',s:t.shortDisplayName||''}}catch{return null}}
-function toggleTeam(id){
+async function toggleTeam(id){
  const t=pList.find(x=>String(x.id)===String(id));if(!t)return;
  const i=TEAMS.findIndex(x=>x.sp===pSport&&String(x.id)===String(id)&&x.lg[0]===pLg);
- if(i>=0){removeTeam(TEAMS[i].k)}
- else{const nt=mkTeam(pSport,pLg,t);TEAMS.push(nt);saveTeams();
-  if(!t.c&&!t.a)teamInfo(pSport,pLg,t.id).then(i=>{if(!i)return;const m=TEAMS.find(x=>x.k===nt.k);if(!m)return;m.c=pickColor(pSport,{id:t.id,c:i.c,a:i.a},new Set(TEAMS.filter(x=>x!==m).map(x=>x.c)),pLg);if(i.s)m.sn=i.s;saveTeams();render()});if(!TEAMS.some(x=>x.k===cur)||!cur){cur=nt.k;ls.set('ft_tab',cur)}refresh()}
- renderSettings()}
+ if(i>=0){removeTeam(TEAMS[i].k);renderSettings();return}
+ // The picker list sometimes has no color for a team (ESPN leaves inactive or renamed teams out of its colors list). Ask ESPN for that one
+ // team's own record BEFORE adding it, so it is added with its real color and never flashes a palette color first.
+ const sp=pSport,lg=pLg;let info=null;
+ if(!t.c&&!t.a){info=await teamInfo(sp,lg,t.id);if(pSport!==sp||pLg!==lg)return}
+ if(TEAMS.some(x=>x.sp===sp&&String(x.id)===String(id)&&x.lg[0]===lg))return;
+ const tt=info?{...t,c:info.c||t.c,a:info.a||t.a,s:info.s||t.s}:t,nt=mkTeam(sp,lg,tt);TEAMS.push(nt);saveTeams();
+ if(!TEAMS.some(x=>x.k===cur)||!cur){cur=nt.k;ls.set('ft_tab',cur)}refresh();renderSettings()}
 function removeTeam(k){
  TEAMS=TEAMS.filter(t=>t.k!==k);saveTeams();delete data[k];ls.set('ft_data',data);
  if(cur===k){cur=TEAMS[0]?.k||'';ls.set('ft_tab',cur)}
@@ -484,7 +517,7 @@ $('#st').addEventListener('click',e=>{
   finished(t).forEach(e=>rev.add(key(e)));
   ls.set('ft_rev',[...rev]);updatePins();renderSettings()}
  else if(a==='dot'){e.stopPropagation();dotK=dotK===b.dataset.k?'':b.dataset.k;renderSettings()}
- else if(a==='setc'){const t=TEAMS.find(x=>x.k===b.dataset.k);if(t){t.c=b.dataset.c;saveTeams()}dotK='';renderSettings()}
+ else if(a==='setc'){const t=TEAMS.find(x=>x.k===b.dataset.k);if(t){t.c=b.dataset.c;t.colorSet=1;saveTeams()}dotK='';renderSettings()}
  else if(a==='teams'){sv='sports';renderSettings()}
  else if(a==='rm'){removeTeam(b.dataset.k);renderSettings()}
  else if(a==='sport'){pSport=b.dataset.s;const S=SPORTS[pSport];
@@ -522,7 +555,7 @@ $('#list').onclick=e=>{
  const ev=data[cur]?.ev.find(x=>key(x)===k);if(!ev)return;
  if(!(ev.done||ev.state==='post'||ev.state==='in')||ev.ppd)return;
  const wasDone=ev.done||ev.state==='post';
- if(!rev.has(k)){rev.add(k);ls.set('ft_rev',[...rev]);if(!wasDone){liveSeen.add(k);saveLive()}updatePins();render()}
+ if(!rev.has(k)){rev.add(k);ls.set('ft_rev',[...rev]);liveSeen.add(k);saveLive();updatePins();render()}
  else{if(wasDone&&liveSeen.has(k)){liveSeen.delete(k);saveLive();updatePins();render()}if(!wasDone&&!liveSeen.has(k)){liveSeen.add(k);saveLive()}openDetail(ev)}};
 // matches listed inside the standings/path screen: tapping opens that match's drilldown on top (Close returns here)
 $('#sd').addEventListener('click',e=>{
@@ -530,7 +563,7 @@ $('#sd').addEventListener('click',e=>{
  const t=TEAMS.find(x=>x.k===sTeam),ev=data[sTeam]?.ev.find(x=>key(x)===b.dataset.m);if(!ev)return;
  if(!(ev.done||ev.state==='post'||ev.state==='in')||ev.ppd)return;
  const wasDone=ev.done||ev.state==='post';
- if(!rev.has(b.dataset.m)){rev.add(b.dataset.m);ls.set('ft_rev',[...rev]);if(!wasDone){liveSeen.add(b.dataset.m);saveLive()}updatePins();renderStandings();return}
+ if(!rev.has(b.dataset.m)){rev.add(b.dataset.m);ls.set('ft_rev',[...rev]);liveSeen.add(b.dataset.m);saveLive();updatePins();renderStandings();return}
  if(wasDone&&liveSeen.has(b.dataset.m)){liveSeen.delete(b.dataset.m);saveLive();updatePins()}
  else if(!wasDone&&!liveSeen.has(b.dataset.m)){liveSeen.add(b.dataset.m);saveLive()}
  openDetail(ev,true)});
@@ -782,7 +815,7 @@ function scorerOf(p){
  const m=String(p.text||'').match(/^([A-Za-z.'\-\u00C0-\u017F ]+?)(?:\s+\d+\s+(?:Yd|Yard)|\s+Goal\b|\s+(?:homered|singled|doubled|tripled|hit|grounded|flied|lined|walked|scored)|\s*$)/);  // football/hockey text starts with the scorer's name
  return m?m[1].trim():''}
 function matchClips(d,plays){
- const V=(d.videos||[]).filter(v=>{const t=typeof v.tracking==='object'?v.tracking:{};return clipSrc(v)&&(t.coverageType==='OnePlay'||!t.coverageType)&&!/save|saves|makes beautiful|stuns|recover|onside|sets up/i.test(v.headline||'')});
+ const V=(d.videos||[]).filter(v=>{const t=typeof v.tracking==='object'?v.tracking:{};return clipSrc(v)&&(/^oneplay$/i.test(t.coverageType||'')||!t.coverageType)&&!/save|saves|makes beautiful|stuns|recover|onside|sets up/i.test(v.headline||'')});
  const used=new Set(),out=new Map();
  plays.forEach(p=>{
   const who=normN(scorerOf(p));if(!who||who.split(' ').length<2&&who.length<4)return;
@@ -804,7 +837,7 @@ function matchClips(d,plays){
  return out}
 // The one full-game recap clip, when ESPN lists one ("Final Game Highlight"). Opinion/analysis pieces are not recaps and are never shown.
 function recapClip(d){
- return(d.videos||[]).find(v=>{const t=typeof v.tracking==='object'?v.tracking:{};return clipSrc(v)&&t.coverageType==='Final Game Highlight'})||null}
+ return(d.videos||[]).find(v=>{const t=typeof v.tracking==='object'?v.tracking:{};return clipSrc(v)&&/^(final|full) game highlights?$/i.test(t.coverageType||'')})||null}
 function recapBlock(d){
  const v=recapClip(d);if(!v||!(curEv&&rev.has(key(curEv))))return'';
  return`<h3>Recap</h3><div class="recap"><video controls playsinline preload="none" poster="${esc(v.thumbnail||'')}" src="${esc(clipSrc(v))}"></video><div class="cliptxt">${esc(v.headline||'Game recap')}<small>${esc(v.duration||'')}s · streams when you press play</small></div></div>`}
@@ -1018,7 +1051,7 @@ $('#x2').onclick=()=>{$('#sheet2').classList.remove('open');render()};
 // freeze the page behind an open sheet (stops the iPhone toolbar/bounce from resizing the sheet at its very bottom edge)
 {const sheets=['#sheet','#sheet2','#sheet3','#sheet4'].map(q=>$(q)),sync=()=>document.documentElement.classList.toggle('lock',sheets.some(x=>x.classList.contains('open')));
  if(typeof MutationObserver!=='undefined')sheets.forEach(x=>new MutationObserver(sync).observe(x,{attributes:true,attributeFilter:['class']}));sync()}
-updatePins();render();backfillShort();
+updatePins();render();backfillShort();backfillColor();
 {const old=Object.values(data).some(x=>Date.now()-x.ts>36e5||x.ev.some(e=>!('tv' in e)));if(TEAMS.length&&(!Object.keys(data).length||old))refresh()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TEAMS.length&&Object.values(data).some(x=>Date.now()-x.ts>36e5))refresh()});
 // ---- always run the latest published version ----
