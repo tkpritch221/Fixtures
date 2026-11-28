@@ -31,7 +31,7 @@ html.lock,html.lock body{overflow:hidden;height:100%}
 .tab span:not(.hint){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tab i{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .tab.lift{transform:scale(1.06);box-shadow:0 6px 16px rgba(0,0,0,.28);z-index:2;position:relative;transition:transform .12s}
-.tab{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tabs,.tab,.tab *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}.tab{touch-action:manipulation;cursor:grab}
 .tab.on{color:var(--ink);border-color:var(--c);box-shadow:inset 0 -3px 0 var(--c)}
 .seg{display:flex;background:var(--line);border-radius:12px;padding:3px;margin:18px 0 12px}
 .seg button{flex:1;border:0;background:transparent;color:var(--mute);padding:9px 4px;border-radius:10px;font:700 14px system-ui;font-family:inherit}
@@ -160,6 +160,21 @@ tr+tr td{border-top:1px solid var(--line)}
 .peek .pr .x{flex:none;font-weight:700}
 .peek .pr .x .pill{font-size:12px}
 .peek .none{color:var(--mute);font-size:13px;padding:6px 0}
+.lw{margin-top:6px}
+.lw .dh{font-size:13px;font-weight:700;color:var(--mute);margin:18px 4px 6px;text-transform:uppercase;letter-spacing:.04em}
+.lw .dh.today{color:var(--ac)}
+.lw .g{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;color:inherit;font-family:inherit;text-align:left;font-size:14px}
+.lw .g.tp{cursor:pointer}
+.lw .g .tms{flex:1;min-width:0}
+.lw .g .tm1{display:flex;align-items:center;gap:8px;font-weight:600;padding:2px 0;min-width:0}
+.lw .g .tm1 img{width:18px;height:18px;object-fit:contain;flex:none}
+.lw .g .tm1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lw .g .tm1 small{color:var(--mute);font-weight:600;font-size:11px}
+.lw .g .tm1 b{margin-left:auto;font-variant-numeric:tabular-nums;font-size:16px;padding-left:8px}
+.lw .g .x{flex:none;text-align:right;font-weight:700}
+.lw .g .x .pill{font-size:12px}
+.lw .g .x small{display:block;color:var(--mute);font-weight:500;font-size:11px;margin-top:2px}
+.lw .g.mine{border-color:var(--ac)}
 .stb tr.me td{background:color-mix(in srgb,var(--ac) 18%,transparent);font-weight:700}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;font-family:inherit;text-align:left}
 .opt:last-child{border-bottom:0}
@@ -347,7 +362,7 @@ function render(){
   $('#list').innerHTML=`<div class="empty"><div class="eic">🏆</div><h2>Pick your teams</h2><p>Follow your teams to see their fixtures and results here. Scores stay hidden until you reveal them.</p><button class="cta" id="pick">Choose teams</button></div>`;
   return}
  document.documentElement.style.setProperty('--ac',t.c);
- $('#tabs').innerHTML=TEAMS.map(x=>`<button class="tab${x.k===cur?' on':''}" style="--c:${x.c}" data-t="${x.k}"><i class="${ringFor(x.c).trim()}"></i><span data-f="${esc(x.n)}" data-s="${esc(tabShort(x))}">${esc(x.n)}</span>${x.k===cur?'<span class="hint">▤</span>':''}</button>`).join('');
+ $('#tabs').innerHTML=TEAMS.map(x=>`<button class="tab${x.k===cur?' on':''}" style="--c:${x.c}" data-t="${x.k}" draggable="false"><i class="${ringFor(x.c).trim()}"></i><span data-f="${esc(x.n)}" data-s="${esc(tabShort(x))}">${esc(x.n)}</span>${x.k===cur?'<span class="hint">▤</span>':''}</button>`).join('');
  fitTabs();
  const D=data[t.k];$('#sync').textContent=ago(D?.ts);
  let h=failed?'<div class="note">Couldn’t reach the schedule service. Showing what’s saved on this device.</div>':'';
@@ -367,14 +382,18 @@ let tabJustDragged=false;
 {let hold=0,drag=null,sx=0,sy=0,moved=false;
  const tabEls=()=>[...document.querySelectorAll('#tabs .tab')];
  const clear=()=>{clearTimeout(hold);hold=0;if(drag){drag.el.classList.remove('lift');drag=null}};
- const idxAt=(x,y)=>{const els=tabEls();for(let i=0;i<els.length;i++){const r=els[i].getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return i}return-1};
+ const idxAt=(x,y)=>{const els=tabEls();let best=-1,bd=1e9;for(let i=0;i<els.length;i++){const r=els[i].getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2,d=(x-cx)*(x-cx)+(y-cy)*(y-cy);if(d<bd){bd=d;best=i}}return best};
+ ['selectstart','contextmenu','dragstart'].forEach(ev=>$('#tabs').addEventListener(ev,e=>e.preventDefault()));
  $('#tabs').addEventListener('touchstart',e=>{const el=e.target.closest?.('.tab');if(!el||!e.touches?.length)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;moved=false;
   clearTimeout(hold);hold=setTimeout(()=>{drag={el,k:el.dataset.t};el.classList.add('lift');if(navigator.vibrate)try{navigator.vibrate(12)}catch{}},450)},{passive:true});
  $('#tabs').addEventListener('touchmove',e=>{const t0=e.touches?.[0];if(!t0)return;
   if(!drag){if(Math.abs(t0.clientX-sx)>8||Math.abs(t0.clientY-sy)>8){clearTimeout(hold);hold=0}return}   // moved before the hold finished: it is a scroll, not a drag
   e.preventDefault();moved=true;
-  const to=idxAt(t0.clientX,t0.clientY);if(to>=0&&moveTeam(drag.k,to)){render();const el=tabEls().find(x=>x.dataset.t===drag.k);if(el){drag.el=el;el.classList.add('lift')}}},{passive:false});
- const end=()=>{if(drag&&moved){tabJustDragged=true;setTimeout(()=>{tabJustDragged=false},350)}clear()};
+  const to=idxAt(t0.clientX,t0.clientY),els=tabEls(),from=els.indexOf(drag.el);
+  // move the lifted pill itself in the row (no page rebuild, so it keeps following the finger); the order is saved once on release
+  if(to>=0&&from>=0&&to!==from){const ref=els[to];if(to>from)ref.after(drag.el);else ref.before(drag.el)}},{passive:false});
+ const end=()=>{if(drag&&moved){tabJustDragged=true;setTimeout(()=>{tabJustDragged=false},350);
+  const ks=tabEls().map(x=>x.dataset.t),k=drag.k;clear();const to=ks.indexOf(k);if(to>=0&&moveTeam(k,to))render();return}clear()};
  $('#tabs').addEventListener('touchend',end);$('#tabs').addEventListener('touchcancel',end);
 }
 $('#tabs').onclick=e=>{if(tabJustDragged)return;const b=e.target.closest('[data-t]');if(b){if(b.dataset.t===cur){const t=TEAMS.find(x=>x.k===cur);if(t)openStandings(cur,defCtx(t));return}cur=b.dataset.t;ls.set('ft_tab',cur);render();scrollTo(0,0)}};
@@ -1030,6 +1049,45 @@ async function teamGames(tm,n){
  const own=TEAMS.find(x=>x.sp===sp&&String(x.id)===String(tm)&&x.lg[0]===lg);
  const ev=own&&data[own.k]?data[own.k].ev:await fetchTeam(rec);
  peekCache[k]={ts:Date.now(),ev};return ev}
+// ---- league fixtures: every game in the competition over the next 7 days (today first), grouped by day ----
+// ESPN's scoreboard answers one day at a time (a date range is rejected), so this asks for each day and keeps what comes back for 10 minutes.
+// Scores stay hidden behind the same Reveal pills as everywhere else; the first tap reveals in place, a revealed game opens its match page.
+const lgCache={};let lgTok=0,lgSp='',lgKey='';
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+function normLg(e,lg,sp){
+ const c=e.competitions?.[0];if(!c||c.competitors?.length<2)return null;
+ const home=c.competitors.find(x=>x.homeAway==='home')||c.competitors[0],away=c.competitors.find(x=>x!==home);
+ const st=c.status?.type||e.status?.type||{},sc=x=>x.score&&typeof x.score==='object'?x.score.displayValue:x.score;
+ const side=x=>({id:String(x.team?.id),n:x.team?.shortDisplayName||x.team?.displayName||x.team?.name||'',l:x.team?.logos?.[0]?.href||x.team?.logo||fallback(lg,x.team?.id)?.logo||'',s:sc(x),r:(r=>r>0&&r<=25?r:0)(x.curatedRank?.current),w:x.winner===true});
+ return{id:e.id,lg,sp,date:e.date,state:st.state||'pre',done:!!st.completed,ppd:/postpon|cancel|suspend/i.test(st.name||''),h:side(home),a:side(away),tv:timeKnown(e,c),rd:roundOf(e,c,Number(e.seasonType?.type)===3)}}
+async function leagueGames(sp,lg){
+ const k=sp+':'+lg,c=lgCache[k];if(c&&Date.now()-c.ts<6e5)return c.g;
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)});
+ const rs=await Promise.allSettled(days.map(dt=>j(`${API}${sp}/${lg}/scoreboard?dates=${dt}&limit=400`).catch(()=>j(`${API}${sp}/${lg}/scoreboard?dates=${dt}`))));
+ if(!rs.some(r=>r.status==='fulfilled'))throw new Error('all failed');
+ const m={};rs.forEach(r=>{if(r.status==='fulfilled')(r.value.events||[]).forEach(e=>{const x=normLg(e,lg,sp);if(x)m[key(x)]=x})});
+ const g=Object.values(m).sort((a,b)=>new Date(a.date)-new Date(b.date));lgCache[k]={ts:Date.now(),g};return g}
+function lgRow(e,mine){
+ const d=new Date(e.date),k=key(e),fin=(e.done||e.state==='post')&&!e.ppd,live=e.state==='in'&&!e.ppd,shown=rev.has(k),tap=(fin||live)&&shown;
+ let r;
+ if(e.ppd)r='<span class="pill">Postponed</span>';
+ else if(fin||live)r=shown?(live?'<span class="live">LIVE</span>':'<small>Final</small>'):`<span class="pill rv" data-lr="${esc(k)}">${live?'Live · ':''}Reveal</span>`;
+ else r=`<span>${esc(clock(d,e))}</span>`;
+ const tm=(t)=>`<div class="tm1">${t.l?`<img src="${esc(t.l)}" alt="" onerror="this.remove()">`:''}<span>${t.r?`<small>#${t.r}</small> `:''}${esc(t.n)}</span>${shown&&(fin||live)?`<b>${esc(t.s)}</b>`:''}</div>`;
+ return`<button class="g${fin||live?' tp':''}${mine?' mine':''}" data-lm="${esc(k)}">${'<div class="tms">'+tm(e.a)+tm(e.h)+'</div>'}<div class="x">${r}${e.rd?`<small>${esc(e.rd)}</small>`:''}</div></button>`}
+function lgBody(g,t){
+ if(!g.length)return'<div class="note">No games listed in the next 7 days.</div>';
+ const ids=new Set(TEAMS.filter(x=>x.sp===t.sp).map(x=>String(x.id))),by={};
+ g.forEach(e=>{const d=new Date(e.date),dk=d.toDateString();(by[dk]=by[dk]||{d,g:[]}).g.push(e)});
+ const today=new Date().toDateString();
+ return'<div class="lw">'+Object.values(by).map(x=>`<div class="dh${x.d.toDateString()===today?' today':''}">${x.d.toDateString()===today?'Today · ':''}${esc(x.d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))}</div>`+x.g.map(e=>lgRow(e,ids.has(e.h.id)||ids.has(e.a.id))).join('')).join('')+'</div>'}
+async function openLeague(t,lg){
+ const tok=++lgTok;lgSp=t.sp;lgKey=lg;
+ document.documentElement.style.setProperty('--ac',t.c);
+ const hd=`<h1 class="sh">${esc(COMP[lg]||lg)}</h1><div class="chips"><button data-back="1">‹ Standings</button><button class="on">This week</button></div>`;
+ $('#sd').innerHTML=hd+'<div class="note">Loading games…</div>';$('#sheet2').scrollTop=0;
+ try{const g=await leagueGames(t.sp,lg);if(tok!==lgTok)return;$('#sd').innerHTML=hd+lgBody(g,t)}
+ catch{if(tok===lgTok)$('#sd').innerHTML=hd+'<div class="note">Couldn’t load this competition’s games. Check your connection and tap the league again.</div>'}}
 $('#sd').addEventListener('click',e=>{
  const m=e.target.closest('[data-pm]');                                    // a finished game inside a peek panel
  if(m){const ev=Object.values(peekCache).flatMap(x=>x.ev).find(x=>key(x)===m.dataset.pm);if(!ev)return;
@@ -1045,7 +1103,25 @@ $('#sd').addEventListener('click',e=>{
   const t=TEAMS.find(x=>x.k===sTeam);
   teamGames(r.dataset.tm,r.dataset.n).then(ev=>{if(!tr.isConnected)return;tr.querySelector('.peek').innerHTML=peekRows(peekGames(ev),t)}).catch(()=>{if(tr.isConnected)tr.querySelector('.peek').innerHTML='<div class="none">Couldn’t load this team’s games. Check your connection and tap again.</div>'});
   return}
- const b=e.target.closest('[data-c]');if(b){sCtx=b.dataset.c;renderStandings()}});
+ if(e.target.closest('[data-back]')){lgTok++;renderStandings();return}
+ const lr=e.target.closest('[data-lr]');
+ if(lr){e.stopPropagation();const k=lr.dataset.lr,ev=(lgCache[lgSp+':'+lgKey]?.g||[]).find(x=>key(x)===k);if(!ev)return;
+  rev.add(k);ls.set('ft_rev',[...rev]);if(!(ev.done||ev.state==='post')){liveSeen.add(k);saveLive()}updatePins();
+  const t=TEAMS.find(x=>x.k===sTeam),sc=$('#sheet2').scrollTop;if(t)lgRedraw(t);$('#sheet2').scrollTop=sc;return}
+ const lm=e.target.closest('[data-lm]');
+ if(lm){const k=lm.dataset.lm,ev=(lgCache[lgSp+':'+lgKey]?.g||[]).find(x=>key(x)===k);
+  if(ev&&rev.has(k)&&(ev.done||ev.state==='post'||ev.state==='in')&&!ev.ppd){
+   // the match page wants the team-schedule shape (us / them); open it from the home side
+   openDetail({id:ev.id,lg:ev.lg,sp:ev.sp,date:ev.date,state:ev.state,done:ev.done,comp:COMP[ev.lg]||'',home:true,on:ev.a.n,ol:ev.a.l,us:ev.h.s,th:ev.a.s,w:ev.h.w?1:ev.a.w?-1:0,tv:ev.tv,rd:ev.rd},true)}
+  return}
+ const b=e.target.closest('[data-c]');
+ if(b){
+  // tapping the league pill that is already selected opens that league's fixtures for the week
+  const t=TEAMS.find(x=>x.k===sTeam);if(t&&b.classList.contains('on')){openLeague(t,b.dataset.c.split(':')[0]);return}
+  sCtx=b.dataset.c;renderStandings()}});
+function lgRedraw(t){const g=lgCache[lgSp+':'+lgKey]?.g||[];
+ const hd=`<h1 class="sh">${esc(COMP[lgKey]||lgKey)}</h1><div class="chips"><button data-back="1">‹ Standings</button><button class="on">This week</button></div>`;
+ $('#sd').innerHTML=hd+lgBody(g,t)}
 $('#sb').onclick=()=>{if(curEv)openStandings(cur,ctxKey(curEv))};
 $('#x2').onclick=()=>{$('#sheet2').classList.remove('open');render()};
 // freeze the page behind an open sheet (stops the iPhone toolbar/bounce from resizing the sheet at its very bottom edge)
