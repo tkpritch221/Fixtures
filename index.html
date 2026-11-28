@@ -89,7 +89,8 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:22px 4px 8px}
 .swr:last-of-type{border-bottom:0}
 .swrow{position:relative;background:var(--card);transition:transform .18s ease;border-bottom:0;touch-action:pan-y;will-change:transform}
 .swr.open .swrow{transform:translateX(-96px)}
-.swdel{position:absolute;right:0;top:0;bottom:0;width:96px;background:#d63030;color:#fff;border:0;font:700 15px system-ui;font-family:inherit}
+.swdel{position:absolute;right:0;top:0;bottom:0;width:96px;background:#d63030;color:#fff;border:0;font:700 15px system-ui;font-family:inherit;visibility:hidden;transition:visibility 0s linear .18s}
+.swr.open .swdel{visibility:visible;transition-delay:0s}
 .rvb:disabled{opacity:.55;background:transparent;border-color:transparent;color:var(--mute)}
 .swatches{display:flex;flex-wrap:wrap;gap:10px;padding:10px 14px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:-4px 0 8px}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0}
@@ -114,6 +115,17 @@ h4{font-size:13px;color:var(--mute);margin:14px 0 4px}
 .p>span{flex:1}.p em{font-style:normal;color:var(--mute);font-size:13px}
 .ev{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .ev b{width:44px;flex:none;font-variant-numeric:tabular-nums}
+.ev>span{min-width:0}
+.clipb{display:inline-flex;align-items:center;gap:6px;margin-top:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 13px system-ui;font-family:inherit}
+.clipb .pl{background:none;border:0;padding:0;color:var(--ac);font-size:11px}
+.clipb small{color:var(--mute);font-weight:500;font-size:12px}
+.clipb.on{border-color:var(--ac)}
+.clipbox{padding:4px 0 12px}
+.clipbox video{width:100%;max-height:240px;border-radius:10px;background:#000;display:block}
+.recap{padding:2px 0 6px}
+.recap video{width:100%;max-height:200px;border-radius:12px;background:#000;display:block}
+.cliptxt{font-size:13px;margin-top:6px}
+.cliptxt small{display:block;color:var(--mute);font-size:12px}
 .st{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px}
 .st span{color:var(--mute);text-align:center;flex:1}.st b{width:64px;font-variant-numeric:tabular-nums}.st b:last-child{text-align:right}
 .sth{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mute);padding:0 4px}
@@ -133,6 +145,19 @@ tr+tr td{border-top:1px solid var(--line)}
 .stb th:nth-child(2),.stb td:nth-child(2){text-align:left}
 .stb td:nth-child(2){display:flex;align-items:center;gap:6px;border-top:0}
 .stb img{width:18px;height:18px;object-fit:contain}
+.stb tr.tt{cursor:pointer}
+.stb tr.tt:active td{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.stb tr.tt.sel td{background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.stb tr.pk td{padding:0;border-top:0;display:table-cell}
+.peek{padding:10px 8px 12px;text-align:left}
+.peek .pr{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;border-top:1px solid var(--line)}
+.peek .pr:first-child{border-top:0}
+.peek .pr .w{width:46px;flex:none;color:var(--mute);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.peek .pr .o{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peek .pr .o small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.peek .pr .x{flex:none;font-weight:700}
+.peek .pr .x .pill{font-size:12px}
+.peek .none{color:var(--mute);font-size:13px;padding:6px 0}
 .stb tr.me td{background:color-mix(in srgb,var(--ac) 18%,transparent);font-weight:700}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:inherit;font-family:inherit;text-align:left}
 .opt:last-child{border-bottom:0}
@@ -279,11 +304,16 @@ function row(e,next){
  else r=`<span class="tm">${tm}</span>`;
  return`<button class="row${next?' next':''}" data-k="${esc(k)}"><div class="dt"><b>${wd}</b>${dd}</div><div class="mid">${e.ol?`<img src="${esc(e.ol)}" alt="" onerror="this.remove()">`:''}<div><b>${e.home?'vs':'at'} ${e.or?`<small class="rk">#${e.or}</small> `:''}${esc(e.on)}</b><span>${esc(e.comp)}${e.wk?' · Wk '+e.wk:''}</span></div></div>${r}</button>`}
 let view=ls.get('ft_view','up');
+// Matches you opened while they were still LIVE. They count as revealed (their score showed), but once finished they still deserve the
+// "Latest result" spot until you open them again. Only ever the single most recent finished match is pinned, so nothing piles up.
+let liveSeen=new Set(ls.get('ft_live',[]));
+const saveLive=()=>ls.set('ft_live',[...liveSeen].slice(-40));
 const pin={};
 function updatePins(){TEAMS.forEach(t=>{const D=data[t.k];if(!D)return;
  const fin=D.ev.filter(e=>(e.done||e.state==='post')&&!e.ppd),last=fin[fin.length-1];
  // only the single most recent finished match can be pinned, and only until it's revealed
- pin[t.k]=last&&!rev.has(key(last))?key(last):null})}
+ const lk=last&&key(last);
+ pin[t.k]=last&&(!rev.has(lk)||liveSeen.has(lk))?lk:null})}
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;ls.set('ft_view',view);render()}
  if(e.target.closest('#pick')){openSettings();sv='sports';renderSettings()}});
 // the nickname for a followed team: "Boston Celtics" -> "Celtics", soccer clubs keep ESPN's short club name when we've learned one
@@ -491,13 +521,18 @@ $('#list').onclick=e=>{
  const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
  const ev=data[cur]?.ev.find(x=>key(x)===k);if(!ev)return;
  if(!(ev.done||ev.state==='post'||ev.state==='in')||ev.ppd)return;
- if(!rev.has(k)){rev.add(k);ls.set('ft_rev',[...rev]);render()}else openDetail(ev)};
+ const wasDone=ev.done||ev.state==='post';
+ if(!rev.has(k)){rev.add(k);ls.set('ft_rev',[...rev]);if(!wasDone){liveSeen.add(k);saveLive()}updatePins();render()}
+ else{if(wasDone&&liveSeen.has(k)){liveSeen.delete(k);saveLive();updatePins();render()}if(!wasDone&&!liveSeen.has(k)){liveSeen.add(k);saveLive()}openDetail(ev)}};
 // matches listed inside the standings/path screen: tapping opens that match's drilldown on top (Close returns here)
 $('#sd').addEventListener('click',e=>{
  const b=e.target.closest('[data-m]');if(!b)return;
  const t=TEAMS.find(x=>x.k===sTeam),ev=data[sTeam]?.ev.find(x=>key(x)===b.dataset.m);if(!ev)return;
  if(!(ev.done||ev.state==='post'||ev.state==='in')||ev.ppd)return;
- if(!rev.has(b.dataset.m)){rev.add(b.dataset.m);ls.set('ft_rev',[...rev]);updatePins();renderStandings();return}
+ const wasDone=ev.done||ev.state==='post';
+ if(!rev.has(b.dataset.m)){rev.add(b.dataset.m);ls.set('ft_rev',[...rev]);if(!wasDone){liveSeen.add(b.dataset.m);saveLive()}updatePins();renderStandings();return}
+ if(wasDone&&liveSeen.has(b.dataset.m)){liveSeen.delete(b.dataset.m);saveLive();updatePins()}
+ else if(!wasDone&&!liveSeen.has(b.dataset.m)){liveSeen.add(b.dataset.m);saveLive()}
  openDetail(ev,true)});
 $('#x').onclick=()=>{$('#sheet').classList.remove('open')};
 // ---------- player profile ----------
@@ -600,11 +635,12 @@ async function openDetail(e,fromStand){
  $('#det').innerHTML='<div class="note">Loading match…</div>';
  try{
   const d=cached||await j(`${API}${e.sp}/${e.lg}/summary?event=${e.id}`);
+  curDetail=d;
   if(!cached&&e.done)ls.set(ck,d);
   // page opens immediately. Soccer: team xG is looked up in the background and, if it exists, added as one more row of the
   // Team stats table (right under Goals). No placeholder, no separate section: if it never arrives, nothing is there to remove.
   const cached_x=e.sp==='soccer'?ls.get('ft_x_'+key(e),null):null;
-  $('#det').innerHTML=head(d,e)+(e.sp==='soccer'?soccer(d,e,cached_x):e.sp==='football'?nfl(d):e.sp==='baseball'?mlb(d):e.sp==='hockey'?nhl(d):e.sp==='rugby'?rugby(d):nba(d));
+  $('#det').innerHTML=head(d,e)+recapBlock(d)+(e.sp==='soccer'?soccer(d,e,cached_x):e.sp==='football'?nfl(d):e.sp==='baseball'?mlb(d):e.sp==='hockey'?nhl(d):e.sp==='rugby'?rugby(d):nba(d));
   if(e.sp==='soccer'&&!cached_x)teamXg(e,(d.header?.competitions?.[0]?.competitors||[]).map(c=>c.team).filter(Boolean)).then(X=>slotXg(e,d,X)).catch(()=>{});
  }catch{$('#det').innerHTML='<div class="note">Couldn’t load match details. Check your connection and tap the result again.</div>'}}
 // Team xG (sum of every shot's expected-goals value) from ESPN's team stats feed: one small request per team.
@@ -669,6 +705,22 @@ let tgSel={},tgDef={};
 function toggled(group,tabs,body){
  const sel=Math.min(tgSel[group]??0,tabs.length-1);tgDef[group]={tabs,body};
  return`<div class="tgw" data-g="${group}">`+(tabs.length>1?`<div class="seg lsg">${tabs.map((x,i)=>`<button data-tg="${group}:${i}" class="${i===sel?'on':''}" style="--lc:${lineColor(x.team)}">${esc(x.label)}${x.sub?`<small>${esc(x.sub)}</small>`:''}</button>`).join('')}</div>`:'')+`<div class="tgb">${body(sel)}</div></div>`}
+// Tap "Clip": a player opens under that scoring row. The video is only requested when you press play (preload="none"), so nothing downloads on its own.
+// playsinline keeps it inside the page on iPhone (no forced full screen). The player lives in its own row, so toggling teams just discards it.
+function clipFor(id){return(curDetail?.videos||[]).find(v=>String(v.id)===String(id))}
+let curDetail=null;
+$('#det').addEventListener('click',e=>{
+ const b=e.target.closest('[data-clip]');if(!b)return;
+ const row=b.closest('.ev');if(!row)return;
+ const open=row.nextElementSibling&&row.nextElementSibling.classList.contains('clipbox');
+ document.querySelectorAll('#det .clipbox').forEach(x=>{const v=x.querySelector('video');if(v){try{v.pause()}catch{}v.removeAttribute('src');try{v.load()}catch{}}x.remove()});
+ document.querySelectorAll('#det .clipb.on').forEach(x=>x.classList.remove('on'));
+ if(open)return;
+ const v=clipFor(b.dataset.clip);if(!v)return;
+ const box=document.createElement('div');box.className='clipbox';
+ const mb=v.size?` · ${(v.size/1e6).toFixed(0)} MB`:'';
+ box.innerHTML=`<video controls playsinline preload="none" poster="${esc(v.thumbnail||'')}" src="${esc(clipSrc(v))}"></video><div class="cliptxt">${esc(v.headline||'')}<small>${esc(v.duration||'')}s${mb} · streams when you press play</small></div>`;
+ row.after(box);b.classList.add('on')});
 // tapping a tab re-draws only that toggle's own box
 $('#det').addEventListener('click',e=>{
  const b=e.target.closest('[data-tg]');if(!b)return;
@@ -719,9 +771,48 @@ function linkPlay(p,R){
  let out='',pos=0;
  hits.forEach(h=>{if(h[0]<pos)return;out+=esc(text.slice(pos,h[0]))+pname({id:h[2]},text.slice(h[0],h[1]));pos=h[1]});
  return out+esc(text.slice(pos))}
+// ---- play clips ----
+// ESPN lists short video clips of individual plays on some match pages (d.videos). A scoring play gets a clip only if the clip is a single-play
+// clip, names the play's scorer, and no other scoring play claims it. Anything uncertain is left without a clip rather than shown wrongly.
+const normN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const clipSrc=v=>{const S=v?.links?.source||{};return S.HD?.href||S.href||S.full?.href||''};
+const clipSize=v=>{const s=+v.duration||0;return s};
+function scorerOf(p){
+ const a=(p.participants||[]).find(x=>/scor/i.test(x.type||''))?.athlete?.displayName;if(a)return a;       // hockey etc: ESPN names the scorer
+ const m=String(p.text||'').match(/^([A-Za-z.'\-\u00C0-\u017F ]+?)(?:\s+\d+\s+(?:Yd|Yard)|\s+Goal\b|\s+(?:homered|singled|doubled|tripled|hit|grounded|flied|lined|walked|scored)|\s*$)/);  // football/hockey text starts with the scorer's name
+ return m?m[1].trim():''}
+function matchClips(d,plays){
+ const V=(d.videos||[]).filter(v=>{const t=typeof v.tracking==='object'?v.tracking:{};return clipSrc(v)&&(t.coverageType==='OnePlay'||!t.coverageType)&&!/save|saves|makes beautiful|stuns|recover|onside|sets up/i.test(v.headline||'')});
+ const used=new Set(),out=new Map();
+ plays.forEach(p=>{
+  const who=normN(scorerOf(p));if(!who||who.split(' ').length<2&&who.length<4)return;
+  const last=who.split(' ').slice(-1)[0];
+  // candidates: clip titles that contain the scorer's full name (or, failing that, the surname as a whole word)
+  let C=V.filter(v=>!used.has(v.id)&&normN(v.headline+' '+(v.description||'')).includes(who));
+  // Fallback for a clip title that shortens the name ("Meyers scores"): accept it only if the surname matches AND no other player in this match
+  // shares that surname, and the title does not give a DIFFERENT first name ("Jim Meyers" is not "Ben Meyers").
+  if(!C.length){
+   const first=who.split(' ')[0],sameSurname=new Set(plays.map(q=>normN(scorerOf(q))).filter(n=>n.split(' ').slice(-1)[0]===last&&n!==who)).size>0;
+   if(!sameSurname)C=V.filter(v=>{if(used.has(v.id))return false;const t=normN(v.headline);if(!new RegExp('\\b'+last+'\\b').test(t))return false;
+    const m=t.match(new RegExp('([a-z]+) '+last+'\\b'));                // the word right before the surname, if any
+    return !m||m[1]===first||m[1].startsWith(first)||first.startsWith(m[1])||/^(vs|for|by|to|and|the|from|a|at)$/.test(m[1])})}
+  if(C.length!==1){// more than one clip for the same player (a brace, a hat trick): take them in order, first unused first, but only if the counts agree
+   const same=plays.filter(q=>normN(scorerOf(q))===who).length;
+   if(C.length>1&&C.length===same&&same>0){const idx=plays.filter(q=>normN(scorerOf(q))===who).indexOf(p);if(idx>=0&&C[idx]){used.add(C[idx].id);out.set(p,C[idx])}}
+   return}
+  used.add(C[0].id);out.set(p,C[0])});
+ return out}
+// The one full-game recap clip, when ESPN lists one ("Final Game Highlight"). Opinion/analysis pieces are not recaps and are never shown.
+function recapClip(d){
+ return(d.videos||[]).find(v=>{const t=typeof v.tracking==='object'?v.tracking:{};return clipSrc(v)&&t.coverageType==='Final Game Highlight'})||null}
+function recapBlock(d){
+ const v=recapClip(d);if(!v||!(curEv&&rev.has(key(curEv))))return'';
+ return`<h3>Recap</h3><div class="recap"><video controls playsinline preload="none" poster="${esc(v.thumbnail||'')}" src="${esc(clipSrc(v))}"></video><div class="cliptxt">${esc(v.headline||'Game recap')}<small>${esc(v.duration||'')}s · streams when you press play</small></div></div>`}
+function clipBtn(v){
+ return`<button class="clipb" data-clip="${esc(v.id)}"><span class="pl">▶</span> Clip <small>${esc(v.duration||'')}s</small></button>`}
 function scoringBlock(d,t,plays,tag){
  const P=plays.filter(p=>String(p.team?.id)===String(t.id));
- const R=rosterNames(d),sc=P.length?`<div class="pl">${P.map(p=>evRow(tag(p),p.text,`${p.awayScore}–${p.homeScore}`,linkPlay(p,R))).join('')}</div>`:'<div class="note">No scoring for this team.</div>';
+ const R=rosterNames(d),CL=(curEv&&rev.has(key(curEv)))?matchClips(d,plays):new Map(),sc=P.length?`<div class="pl">${P.map(p=>{const v=CL.get(p),row=evRow(tag(p),p.text,`${p.awayScore}–${p.homeScore}`,linkPlay(p,R));return v?row.replace(/<\/span><\/div>$/,clipBtn(v)+'</span></div>'):row}).join('')}</div>`:'<div class="note">No scoring for this team.</div>';
  return`<h3>Scoring</h3>${sc}`}
 function leadersBlock(d,t){const L=(d.leaders||[]).find(x=>String(x.team?.id)===String(t.id));const h=leadersFor(L);return h&&L.leaders?.length?`<h3>Leaders</h3>${h}`:''}
 // one toggle that switches BOTH the scoring and the leaders sections together
@@ -824,10 +915,29 @@ async function getStand(t,lg,q){
  const k='ft_s_'+lg+q;
  try{const g=groups(await j(SAPI+`${t.sp}/${lg}/standings${q}`),lg);if(g.length){ls.set(k,g);return g}}catch{}
  return ls.get(k,null)}
+// What to show for a tapped team: its NEXT game always, plus its LAST game only if it was within 4 days (or is on today). Two rows at most.
+function peekGames(ev,now){
+ now=now||Date.now();const DAY=864e5,live=e=>e.state==='in',dn=e=>(e.done||e.state==='post')&&!e.ppd;
+ const sorted=ev.filter(e=>!e.ppd).slice().sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const cur=sorted.filter(live);                                           // a game in progress right now counts as "Last" (it is today's)
+ const past=sorted.filter(e=>dn(e)&&new Date(e.date).getTime()<=now),next=sorted.find(e=>!dn(e)&&!live(e)&&new Date(e.date).getTime()>now-3*36e5);
+ const last=cur.length?cur[cur.length-1]:past.length?past[past.length-1]:null;
+ const out=[];
+ if(last&&(live(last)||now-new Date(last.date).getTime()<=4*DAY))out.push({e:last,tag:live(last)?'Live':new Date(last.date).toDateString()===new Date(now).toDateString()?'Today':'Last'});
+ if(next)out.push({e:next,tag:'Next'});
+ return out}
+function peekRows(P,t){
+ if(!P.length)return'<div class="none">No recent or upcoming games listed.</div>';
+ return P.map(({e,tag})=>{
+  const d=new Date(e.date),k=key(e),finished=(e.done||e.state==='post'),live=e.state==='in';
+  let r;
+  if(finished||live){r=rev.has(k)?`<span class="sc ${e.w>0?'W':e.w<0?'L':'D'}">${live?'<span class="live">LIVE</span> ':''}${esc(e.us)}–${esc(e.th)}</span>`:`<span class="pill rv">${live?'Live · ':''}Reveal</span>`}
+  else r=`<span class="tm">${esc(d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))} · ${esc(clock(d,e))}</span>`;
+  return`<div class="pr${finished||live?' tp':''}"${finished||live?` data-pm="${esc(k)}"`:''}><span class="w">${tag}</span><span class="o">${e.home?'vs':'at'} ${esc(e.on)}<small>${esc(e.comp)}${e.rd?' · '+esc(e.rd):''}</small></span><span class="x">${r}</span></div>`}).join('')}
 function tbl(g,t){
  const C=COLS[t.sp];
  return`<h3>${esc(g.name)}</h3><div class="tw"><table class="stb"><tr><th>#</th><th>Team</th>${C.map(c=>`<th>${c[1]}</th>`).join('')}</tr>`+
-  g.rows.map((r,i)=>`<tr class="${r.id===String(t.id)?'me':''}"><td>${esc(r.s.rank||r.s.playoffSeed||i+1)}</td><td>${r.l?`<img src="${esc(r.l)}" alt="" onerror="this.remove()">`:''}${esc(r.n)}</td>${C.map(c=>`<td>${esc(r.s[c[0]]??'')}</td>`).join('')}</tr>`).join('')+'</table></div>'}
+  g.rows.map((r,i)=>`<tr class="${r.id===String(t.id)?'me':''} tt" data-tm="${esc(r.id)}" data-n="${esc(r.n)}"><td>${esc(r.s.rank||r.s.playoffSeed||i+1)}</td><td>${r.l?`<img src="${esc(r.l)}" alt="" onerror="this.remove()">`:''}${esc(r.n)}</td>${C.map(c=>`<td>${esc(r.s[c[0]]??'')}</td>`).join('')}</tr>`).join('')+'</table></div>'}
 function matches(t,c){
  const L=(data[t.k]?.ev||[]).filter(e=>ctxKey(e)===c);
  if(!L.length)return'<h3>Your matches</h3><div class="note">No games in this competition yet.</div>';
@@ -879,7 +989,30 @@ async function renderStandings(){
  gs=t.sp==='football'&&!NCAA.has(t.lg[0])?[...gs.filter(g=>mine(g)&&!isConf(g)),...gs.filter(g=>mine(g)&&isConf(g)),...gs.filter(g=>!mine(g)&&isConf(g))]:[...gs.filter(mine),...gs.filter(g=>!mine(g))];
  if(NCAA.has(t.lg[0]))gs=gs.filter(mine);
  $('#sd').innerHTML=hd+(gs.length?gs.map(g=>tbl(g,t)).join(''):'<div class="note">Couldn’t load standings. Check your connection and try again.</div>')+mt}
-$('#sd').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){sCtx=b.dataset.c;renderStandings()}});
+const peekCache={},peekEv={};
+async function teamGames(tm,n){
+ const t=TEAMS.find(x=>x.k===sTeam),lg=(sCtx||'').split(':')[0]||t.lg[0],sp=t.sp,k=sp+':'+lg+':'+tm,c=peekCache[k];
+ if(c&&Date.now()-c.ts<6e5)return c.ev;
+ const rec={k,n,id:Number(tm),sp,lg:sp==='soccer'?t.lg:[lg]};
+ const own=TEAMS.find(x=>x.sp===sp&&String(x.id)===String(tm)&&x.lg[0]===lg);
+ const ev=own&&data[own.k]?data[own.k].ev:await fetchTeam(rec);
+ peekCache[k]={ts:Date.now(),ev};return ev}
+$('#sd').addEventListener('click',e=>{
+ const m=e.target.closest('[data-pm]');                                    // a finished game inside a peek panel
+ if(m){const ev=Object.values(peekCache).flatMap(x=>x.ev).find(x=>key(x)===m.dataset.pm);if(!ev)return;
+  if(!rev.has(m.dataset.pm)){rev.add(m.dataset.pm);ls.set('ft_rev',[...rev]);if(!(ev.done||ev.state==='post')){liveSeen.add(m.dataset.pm);saveLive()}updatePins();const row=m.closest('tr.pk')?.previousElementSibling;if(row){const t=TEAMS.find(x=>x.k===sTeam);const P=peekGames(peekCache[Object.keys(peekCache).find(k=>peekCache[k].ev.includes(ev))].ev);m.closest('.peek').innerHTML=peekRows(P,t)}return}
+  openDetail(ev,true);return}
+ const r=e.target.closest('tr.tt');
+ if(r){
+  const open=r.nextElementSibling&&r.nextElementSibling.classList.contains('pk'),was=document.querySelectorAll?[...document.querySelectorAll('#sd tr.pk')]:[];
+  was.forEach(x=>{x.previousElementSibling?.classList.remove('sel');x.remove()});
+  if(open)return;
+  r.classList.add('sel');
+  const cols=r.children.length,tr=document.createElement('tr');tr.className='pk';tr.innerHTML=`<td colspan="${cols}"><div class="peek"><div class="none">Loading…</div></div></td>`;r.after(tr);
+  const t=TEAMS.find(x=>x.k===sTeam);
+  teamGames(r.dataset.tm,r.dataset.n).then(ev=>{if(!tr.isConnected)return;tr.querySelector('.peek').innerHTML=peekRows(peekGames(ev),t)}).catch(()=>{if(tr.isConnected)tr.querySelector('.peek').innerHTML='<div class="none">Couldn’t load this team’s games. Check your connection and tap again.</div>'});
+  return}
+ const b=e.target.closest('[data-c]');if(b){sCtx=b.dataset.c;renderStandings()}});
 $('#sb').onclick=()=>{if(curEv)openStandings(cur,ctxKey(curEv))};
 $('#x2').onclick=()=>{$('#sheet2').classList.remove('open');render()};
 // freeze the page behind an open sheet (stops the iPhone toolbar/bounce from resizing the sheet at its very bottom edge)
