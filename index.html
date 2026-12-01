@@ -23,7 +23,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-i
 h1{font-size:26px;margin:0;letter-spacing:-.02em;font-weight:800}
 #sync{font-size:12px;color:var(--mute);margin-top:2px}
 #th{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:40px;height:40px;font-size:20px;line-height:1;padding:0;font-family:system-ui,-apple-system,sans-serif}
-#ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute)}
+#ptr,#mptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute)}
 html,body{overscroll-behavior-y:contain}
 html.lock,html.lock body{overflow:hidden;height:100%}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -225,7 +225,7 @@ button.opt:not(:disabled) > .mini,.rvb:not(:disabled){background:var(--ac);borde
 </header>
 <div id="ptr"></div>
 <main id="list"></main>
-<div id="sheet"><div class="dwrap"><div class="bar"><button id="x">Close</button><button id="sb">Standings</button></div><div id="det"></div></div></div>
+<div id="sheet"><div class="dwrap"><div class="bar"><button id="x">Close</button><button id="sb">Standings</button></div><div id="mptr"></div><div id="det"></div></div></div>
 <div id="sheet2"><div class="dwrap"><div class="bar"><button id="x2">Close</button></div><div id="sd"></div></div></div>
 <div id="sheet4"><div class="dwrap"><div class="bar"><button id="x4">Close</button></div><div id="pf"></div></div></div>
 <div id="sheet3"><div class="dwrap"><div class="bar"><button id="x3">Done</button><button id="bk" style="display:none">Back</button></div><div id="st"></div></div></div>
@@ -587,6 +587,19 @@ $('#sd').addEventListener('click',e=>{
  else if(!wasDone&&!liveSeen.has(b.dataset.m)){liveSeen.add(b.dataset.m);saveLive()}
  openDetail(ev,true)});
 $('#x').onclick=()=>{$('#sheet').classList.remove('open')};
+// Pull down on an in-progress match page to refresh it (scores, plays, lineups). Only a live match, only from the very top of the page;
+// a finished or upcoming match has nothing new to fetch, so the pull does nothing there. The page redraws in place (no flash, same scroll).
+{let y=null,dy=0,busyM=false;const sh=$('#sheet'),pl=$('#mptr');
+ const reset=()=>{pl.style.height='0';pl.textContent='';dy=0};
+ const live=()=>curEv&&curEv.state==='in'&&!curEv.done&&sh.classList.contains('open');
+ sh.addEventListener('touchstart',e=>{y=(live()&&!busyM&&sh.scrollTop<=0&&!e.target.closest?.('.tw,.chips'))?e.touches[0].clientY:null;dy=0},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(y===null)return;const d=e.touches[0].clientY-y;
+  if(d>0&&sh.scrollTop<=0){dy=Math.min(d*.5,80);if(e.cancelable)e.preventDefault();pl.style.height=dy+'px';pl.textContent=dy>=60?'Release to refresh':'Pull to refresh'}
+  else{reset();y=null}},{passive:false});
+ const end=async()=>{if(y===null)return;y=null;const go=dy>=60;if(!go){reset();return}
+  busyM=true;pl.style.height='28px';pl.textContent='Updating…';
+  try{await refreshMatch()}finally{busyM=false;reset()}};
+ sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',()=>{y=null;reset()})}
 // ---------- player profile ----------
 // Tapping a player's name opens a profile on top of everything: portrait, bio, this season's line, past seasons, and recent games.
 // Three small requests to ESPN (bio, season line + recent games, past seasons), made only when a player is tapped and saved on the phone.
@@ -681,20 +694,32 @@ $('#det').addEventListener('click',e=>{const n=e.target.closest('[data-pid]');if
 $('#x4').onclick=()=>{pfTok++;$('#sheet4').classList.remove('open')};
 
 
-async function openDetail(e,fromStand){
- curEv=e;fromSt=!!fromStand;$('#sb').style.display=fromSt?'none':'';$('#sheet').classList.toggle('over',fromSt);$('#sheet').classList.add('open');$('#sheet').scrollTop=0;
- const ck='ft_d_'+key(e),cached=ls.get(ck,null);
- $('#det').innerHTML='<div class="note">Loading match…</div>';
+async function openDetail(e,fromStand,again){
+ if(!again){curEv=e;fromSt=!!fromStand;$('#sb').style.display=fromSt?'none':'';$('#sheet').classList.toggle('over',fromSt);$('#sheet').classList.add('open');$('#sheet').scrollTop=0}
+ const ck='ft_d_'+key(e),cached=again?null:ls.get(ck,null);
+ if(!again)$('#det').innerHTML='<div class="note">Loading match…</div>';
  try{
   const d=cached||await j(`${API}${e.sp}/${e.lg}/summary?event=${e.id}`);
+  if(again&&curEv!==e)return;                                  // closed or switched to another match while this was loading
   curDetail=d;
   if(!cached&&e.done)ls.set(ck,d);
   // page opens immediately. Soccer: team xG is looked up in the background and, if it exists, added as one more row of the
   // Team stats table (right under Goals). No placeholder, no separate section: if it never arrives, nothing is there to remove.
   const cached_x=e.sp==='soccer'?ls.get('ft_x_'+key(e),null):null;
+  const keep=again?$('#sheet').scrollTop:0;
   $('#det').innerHTML=head(d,e)+recapBlock(d)+(e.sp==='soccer'?soccer(d,e,cached_x):e.sp==='football'?nfl(d):e.sp==='baseball'?mlb(d):e.sp==='hockey'?nhl(d):e.sp==='rugby'?rugby(d):nba(d));
+  if(again){$('#sheet').scrollTop=keep}
   if(e.sp==='soccer'&&!cached_x)teamXg(e,(d.header?.competitions?.[0]?.competitors||[]).map(c=>c.team).filter(Boolean)).then(X=>slotXg(e,d,X)).catch(()=>{});
- }catch{$('#det').innerHTML='<div class="note">Couldn’t load match details. Check your connection and tap the result again.</div>'}}
+ }catch{if(!again)$('#det').innerHTML='<div class="note">Couldn’t load match details. Check your connection and tap the result again.</div>'}}
+// Re-fetch the open match and redraw it in place; the team's schedule is refreshed too, so the score on Home agrees when you close the page.
+async function refreshMatch(){
+ const e=curEv;if(!e)return;
+ await Promise.allSettled([openDetail(e,fromSt,true),refresh()]);
+ // the schedule refresh builds a fresh event object; keep the open page pointing at the latest state of this match (so a game that has
+ // just finished stops counting as live, and the page is redrawn once with its final state)
+ const fresh=Object.values(data).flatMap(x=>x.ev).find(x=>key(x)===key(e));
+ if(fresh&&curEv===e&&(fresh.state!==e.state||fresh.done!==e.done)){curEv=fresh;await openDetail(fresh,fromSt,true)}
+ else if(fresh&&curEv===e)curEv=fresh}
 // Team xG (sum of every shot's expected-goals value) from ESPN's team stats feed: one small request per team.
 // Returns {teamId: number} or null when ESPN has none. A match where both sides read 0.00 means no xG model ran, so that counts as none.
 const CORE='https://sports.core.api.espn.com/v2/sports/soccer/leagues/';
@@ -1063,7 +1088,7 @@ function normLg(e,lg,sp){
  return{id:e.id,lg,sp,date:e.date,state:st.state||'pre',done:!!st.completed,ppd:/postpon|cancel|suspend/i.test(st.name||''),h:side(home),a:side(away),tv:timeKnown(e,c),rd:roundOf(e,c,Number(e.seasonType?.type)===3)}}
 async function leagueGames(sp,lg){
  const k=sp+':'+lg,c=lgCache[k];if(c&&Date.now()-c.ts<6e5)return c.g;
- const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return ymd(d)});
+ const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i-7);return ymd(d)});
  const rs=await Promise.allSettled(days.map(dt=>j(`${API}${sp}/${lg}/scoreboard?dates=${dt}&limit=400`).catch(()=>j(`${API}${sp}/${lg}/scoreboard?dates=${dt}`))));
  if(!rs.some(r=>r.status==='fulfilled'))throw new Error('all failed');
  const m={};rs.forEach(r=>{if(r.status==='fulfilled')(r.value.events||[]).forEach(e=>{const x=normLg(e,lg,sp);if(x)m[key(x)]=x})});
@@ -1077,17 +1102,22 @@ function lgRow(e,mine){
  const tm=(t)=>`<div class="tm1">${t.l?`<img src="${esc(t.l)}" alt="" onerror="this.remove()">`:''}<span>${t.r?`<small>#${t.r}</small> `:''}${esc(t.n)}</span>${shown&&(fin||live)?`<b>${esc(t.s)}</b>`:''}</div>`;
  return`<button class="g${fin||live?' tp':''}${mine?' mine':''}" data-lm="${esc(k)}">${'<div class="tms">'+tm(e.a)+tm(e.h)+'</div>'}<div class="x">${r}${e.rd?`<small>${esc(e.rd)}</small>`:''}</div></button>`}
 function lgBody(g,t){
- if(!g.length)return'<div class="note">No games listed in the next 7 days.</div>';
- const ids=new Set(TEAMS.filter(x=>x.sp===t.sp).map(x=>String(x.id))),by={};
+ if(!g.length)return'<div class="note">No games listed from the last 7 days to the next 7.</div>';
+ const ids=new Set(TEAMS.filter(x=>x.sp===t.sp).map(x=>String(x.id))),by={},now=new Date(),today=now.toDateString();
  g.forEach(e=>{const d=new Date(e.date),dk=d.toDateString();(by[dk]=by[dk]||{d,g:[]}).g.push(e)});
- const today=new Date().toDateString();
- return'<div class="lw">'+Object.values(by).map(x=>`<div class="dh${x.d.toDateString()===today?' today':''}">${x.d.toDateString()===today?'Today · ':''}${esc(x.d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))}</div>`+x.g.map(e=>lgRow(e,ids.has(e.h.id)||ids.has(e.a.id))).join('')).join('')+'</div>'}
+ // today always gets a heading, so there is somewhere to open on even when nothing is scheduled
+ if(!by[today])by[today]={d:now,g:[],empty:1};
+ const days=Object.values(by).sort((a,b)=>a.d-b.d);
+ return'<div class="lw">'+days.map(x=>{const td=x.d.toDateString()===today;
+  return`<div class="dh${td?' today':''}"${td?' id="lgToday"':''}>${td?'Today · ':''}${esc(x.d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))}</div>`+(x.empty?'<div class="note" style="margin:0 0 8px">No games today.</div>':x.g.map(e=>lgRow(e,ids.has(e.h.id)||ids.has(e.a.id))).join(''))}).join('')+'</div>'}
+// open with today at the top of the screen (last week sits above it, a scroll away)
+function lgToTop(){const el=document.querySelector('#lgToday'),sh=$('#sheet2');if(el&&el.offsetTop!=null&&sh)sh.scrollTop=Math.max(0,el.offsetTop-12)}
 async function openLeague(t,lg){
  const tok=++lgTok;lgSp=t.sp;lgKey=lg;
  document.documentElement.style.setProperty('--ac',t.c);
  const hd=`<h1 class="sh">${esc(COMP[lg]||lg)}</h1><div class="chips"><button data-back="1">‹ Standings</button><button class="on">This week</button></div>`;
  $('#sd').innerHTML=hd+'<div class="note">Loading games…</div>';$('#sheet2').scrollTop=0;
- try{const g=await leagueGames(t.sp,lg);if(tok!==lgTok)return;$('#sd').innerHTML=hd+lgBody(g,t)}
+ try{const g=await leagueGames(t.sp,lg);if(tok!==lgTok)return;$('#sd').innerHTML=hd+lgBody(g,t);lgToTop()}
  catch{if(tok===lgTok)$('#sd').innerHTML=hd+'<div class="note">Couldn’t load this competition’s games. Check your connection and tap the league again.</div>'}}
 $('#sd').addEventListener('click',e=>{
  const m=e.target.closest('[data-pm]');                                    // a finished game inside a peek panel
