@@ -58,6 +58,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:22px 4px 8px}
 .sc em{font-style:normal;font-size:12px;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#fff}
 .W em{background:var(--w)}.L em{background:var(--l)}.D em{background:var(--d)}
 .live{color:var(--l);font-size:11px;font-weight:800}
+.lvl{text-align:center;margin:0 0 4px;font-size:11px;font-weight:700;color:var(--l)}.lvl .live{letter-spacing:.06em}
 .note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;color:var(--mute);margin-top:12px}
 #sheet,#sheet2,#sheet3{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overscroll-behavior-y:none;touch-action:pan-y;display:none;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 72px)}
 #sheet.open,#sheet2.open,#sheet3.open{display:block}
@@ -66,6 +67,13 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:22px 4px 8px}
 #sheet3{z-index:40}
 #sheet4{position:fixed;inset:0;background:var(--bg);z-index:45;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overscroll-behavior-y:none;touch-action:pan-y;display:none;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 72px)}
 #sheet4.open{display:block}
+#sheet5{position:fixed;inset:0;background:var(--bg);z-index:38;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overscroll-behavior-y:none;touch-action:pan-y;display:none;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 72px)}
+#sheet5.open{display:block}
+.rost h4{margin:18px 0 6px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.rost .p:active{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.rost .p small{color:var(--mute);font-size:12px;margin-left:6px}
+.rost .p .hs{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:var(--line);margin-right:2px}
+.rost .coach{color:var(--mute);font-size:13px;margin:2px 0 0}
 .who{display:flex;align-items:center;gap:14px;margin:16px 0 4px}
 .who .ph{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--card);border:2px solid var(--line);flex:none}
 .who .ph.logo{object-fit:contain;padding:10px;background:var(--card)}
@@ -73,9 +81,7 @@ h2{font-size:14px;font-weight:700;color:var(--mute);margin:22px 4px 8px}
 .who h1{margin:0;font-size:22px;letter-spacing:-.02em;line-height:1.15}
 .who .sub{color:var(--mute);font-size:13px;margin-top:3px}
 .bio{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0 4px}
-.bio div{grid-column:span 2;min-width:0}
-.bio.b5 div:nth-child(n+4){grid-column:span 3}
-.bio.b4 div{grid-column:span 3}
+.bio div{min-width:0}
 .bio div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
 .bio b{display:block;font-size:15px;overflow-wrap:anywhere}.bio span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .pst{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
@@ -118,6 +124,7 @@ h4{font-size:13px;color:var(--mute);margin:14px 0 4px}
 .ev{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .ev b{width:44px;flex:none;font-variant-numeric:tabular-nums}
 .ev>span{min-width:0}
+.ke .kc{width:22px;flex:none;text-align:center}.ke small{color:var(--mute);font-size:12px}.ke .kt{display:block}
 .clipb{display:inline-flex;align-items:center;gap:6px;margin-top:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 13px system-ui;font-family:inherit}
 .clipb .pl{background:none;border:0;padding:0;color:var(--ac);font-size:11px}
 .clipb small{color:var(--mute);font-weight:500;font-size:12px}
@@ -163,6 +170,7 @@ tr+tr td{border-top:1px solid var(--line)}
 .lw{margin-top:6px}
 .lw .dh{font-size:13px;font-weight:700;color:var(--mute);margin:18px 4px 6px;text-transform:uppercase;letter-spacing:.04em}
 .lw .dh.today{color:var(--ac)}
+.mgh{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding:10px 0 2px}
 .lw .g{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;color:inherit;font-family:inherit;text-align:left;font-size:14px}
 .lw .g.tp{cursor:pointer}
 .lw .g .tms{flex:1;min-width:0}
@@ -195,6 +203,7 @@ tr+tr td{border-top:1px solid var(--line)}
 .cred h3{font-size:14px;color:var(--ink);margin:14px 0 8px}
 .cred p{margin:0 0 10px}.cred b{color:var(--ink)}
 .cred .fine{font-size:12px;opacity:.8}
+.cred .by{font-size:12px;font-style:italic;color:var(--mute);margin:14px 0 0;text-align:center}
 .opt:disabled{opacity:.55}.opt:disabled .mini{background:transparent;border-color:transparent;color:var(--mute)}
 .empty{text-align:center;padding:48px 12px 24px}
 .empty .eic{font-size:44px;margin-bottom:6px}
@@ -228,20 +237,29 @@ button.opt:not(:disabled) > .mini,.rvb:not(:disabled){background:var(--ac);borde
 <div id="sheet"><div class="dwrap"><div class="bar"><button id="x">Close</button><button id="sb">Standings</button></div><div id="mptr"></div><div id="det"></div></div></div>
 <div id="sheet2"><div class="dwrap"><div class="bar"><button id="x2">Close</button></div><div id="sd"></div></div></div>
 <div id="sheet4"><div class="dwrap"><div class="bar"><button id="x4">Close</button></div><div id="pf"></div></div></div>
+<div id="sheet5"><div class="dwrap"><div class="bar"><button id="x5">Close</button></div><div id="ro"></div></div></div>
 <div id="sheet3"><div class="dwrap"><div class="bar"><button id="x3">Done</button><button id="bk" style="display:none">Back</button></div><div id="st"></div></div></div>
 <script>
 const API='https://site.api.espn.com/apis/site/v2/sports/';
-const COMP={'eng.1':'Premier League','uefa.champions':'Champions League','eng.fa':'FA Cup','eng.league_cup':'EFL Cup',nfl:'NFL',nba:'NBA',mlb:'MLB',nhl:'NHL','college-football':'NCAA Football','mens-college-basketball':"NCAA Men's Basketball",'267979':'Gallagher Premiership',wnba:'WNBA'};
+const COMP={'eng.1':'Premier League','uefa.champions':'Champions League','eng.fa':'FA Cup','eng.league_cup':'EFL Cup',nfl:'NFL',nba:'NBA',mlb:'MLB',nhl:'NHL','college-football':'NCAA Football','mens-college-basketball':"NCAA Men's Basketball",'267979':'Gallagher Premiership',wnba:'WNBA',
+ 'fifa.world':'World Cup','fifa.worldq.uefa':'World Cup Qualifying (UEFA)','fifa.worldq.conmebol':'World Cup Qualifying (CONMEBOL)','fifa.worldq.concacaf':'World Cup Qualifying (Concacaf)','fifa.worldq.afc':'World Cup Qualifying (AFC)','fifa.worldq.caf':'World Cup Qualifying (CAF)',
+ 'uefa.euro':'Euros','uefa.euroq':'Euro Qualifying','uefa.nations':'Nations League','conmebol.america':'Copa América','concacaf.gold':'Gold Cup','concacaf.nations.league':'Concacaf Nations League','caf.nations':'Africa Cup of Nations','fifa.friendly':'Friendlies',
+ '180659':'Six Nations','244293':'Rugby Championship','164205':'Rugby World Cup','289234':'Test Matches'};
 // Sports the picker offers. soccer leagues are selected per team: a club follows its domestic league plus cups.
 const SPORTS={
- soccer:{n:'Soccer',ic:'⚽',lgs:[['eng.1','Premier League'],['esp.1','La Liga'],['ger.1','Bundesliga'],['ita.1','Serie A'],['fra.1','Ligue 1'],['usa.1','MLS']]},
+ soccer:{n:'Soccer',ic:'⚽',lgs:[['eng.1','Premier League'],['esp.1','La Liga'],['ger.1','Bundesliga'],['ita.1','Serie A'],['fra.1','Ligue 1'],['usa.1','MLS'],['fifa.friendly','National teams']]},
  football:{n:'Football',ic:'🏈',lgs:[['nfl','NFL'],['college-football','NCAA Football']]},
  basketball:{n:'Basketball',ic:'🏀',lgs:[['nba','NBA'],['wnba','WNBA'],['mens-college-basketball',"NCAA Men's Basketball"]]},
  baseball:{n:'Baseball',ic:'⚾',lgs:[['mlb','MLB']]},
  hockey:{n:'Hockey',ic:'🏒',lgs:[['nhl','NHL']]},
- rugby:{n:'Rugby Union',ic:'🏉',lgs:[['267979','Gallagher Premiership']]}};
+ rugby:{n:'Rugby Union',ic:'🏉',lgs:[['267979','Gallagher Premiership'],['289234','National teams']]}};
 const NCAA=new Set(['college-football','mens-college-basketball']);
 // Extra competitions a soccer club can play in, by domestic league.
+// A national side follows every international competition ESPN lists; a competition the team is not in simply returns no games.
+// Fixed order of the standings tabs: Friendlies first, then by prestige (World Cup > Euros/Copa/Gold Cup/AFCON > Nations League > qualifiers).
+// Which tab OPENS first is separate and depends on what is in play (see natDefault).
+const NATIONAL=['fifa.friendly','fifa.world','uefa.euro','conmebol.america','concacaf.gold','caf.nations','uefa.nations','concacaf.nations.league','fifa.worldq.uefa','fifa.worldq.conmebol','fifa.worldq.concacaf','fifa.worldq.afc','fifa.worldq.caf','uefa.euroq'];
+const RUGBY_NATIONAL=['164205','180659','244293','289234'];
 const SOCCER_EXTRA={'eng.1':['uefa.champions','eng.fa','eng.league_cup'],'esp.1':['uefa.champions'],'ger.1':['uefa.champions'],'ita.1':['uefa.champions'],'fra.1':['uefa.champions'],'usa.1':[]};
 Object.assign(COMP,{'esp.1':'La Liga','ger.1':'Bundesliga','ita.1':'Serie A','fra.1':'Ligue 1','usa.1':'MLS'});
 const PAL=['#2a6fd6','#e8591a','#1fa85a','#c23b8a','#8a5cd6','#d6a21f','#1fa8a8','#d64545','#5c7a8a'];
@@ -267,7 +285,7 @@ function norm(e,t,lg,po){
  const st=c.status?.type||e.status?.type||{};const isPo=!!po||Number(e.seasonType?.type)===3;
  return{id:e.id,lg,sp:t.sp,date:e.date,state:st.state||'pre',done:!!st.completed,ppd:/postpon|cancel|suspend/i.test(st.name||''),
   home:us.homeAway==='home',on:th.team.displayName||th.team.name,or:(r=>r>0&&r<=25?r:0)(th.curatedRank?.current),ol:th.team.logos?.[0]?.href||th.team.logo||fallback(lg,th.team.id)?.logo||'',
-  us:sc(us),th:sc(th),w:us.winner===true?1:th.winner===true?-1:0,comp:(COMP[lg]||'')+(isPo?' Playoffs':''),po:isPo,wk:e.week?.number,rd:roundOf(e,c,isPo),tv:timeKnown(e,c)}}
+  us:sc(us),th:sc(th),w:us.winner===true?1:th.winner===true?-1:0,comp:(COMP[lg]||'')+(isPo?' Playoffs':''),po:isPo,wk:e.week?.number,rd:roundOf(e,c,isPo),st:e.seasonType?.name||'',tv:timeKnown(e,c)}}
 // ESPN flags placeholder kickoffs with timeValid:false (common for far-off baseball games, sent as a midnight-Eastern stand-in).
 // The flag is reliable, so trust it alone rather than guessing from the clock (real games can legitimately start at 00:00 UTC).
 function timeKnown(e,c){return(c.timeValid??e.timeValid)!==false}
@@ -288,10 +306,11 @@ function roundOf(e,c,isPo){
  return /round|final|leg|knockout/i.test(st)?st:''}
 // Rugby: ESPN has no per-club schedule, so read the league scoreboard for last year, this year and next, and keep this club's games.
 async function fetchRugby(t){
- const y=new Date().getFullYear(),lg=t.lg[0];
- const rs=await Promise.allSettled([y-1,y,y+1].map(n=>j(`${API}rugby/${lg}/scoreboard?dates=${n}&limit=400`)));
- const ok=rs.filter(r=>r.status==='fulfilled');if(!ok.length)throw new Error('all failed');
- const m={};ok.forEach(r=>(r.value.events||[]).forEach(e=>{const x=norm(e,t,lg,false);if(x)m[key(x)]=x}));
+ const y=new Date().getFullYear();
+ const jobs=t.lg.flatMap(lg=>[y-1,y,y+1].map(n=>[lg,j(`${API}rugby/${lg}/scoreboard?dates=${n}&limit=400`)]));
+ const rs=await Promise.allSettled(jobs.map(x=>x[1]));
+ const ok=rs.map((r,i)=>r.status==='fulfilled'?{lg:jobs[i][0],v:r.value}:null).filter(Boolean);if(!ok.length)throw new Error('all failed');
+ const m={};ok.forEach(r=>(r.v.events||[]).forEach(e=>{const x=norm(e,t,r.lg,false);if(x)m[key(x)]=x}));
  return Object.values(m).sort((a,b)=>new Date(a.date)-new Date(b.date))}
 async function fetchTeam(t){
  if(t.sp==='rugby')return fetchRugby(t);
@@ -349,10 +368,10 @@ async function backfillColor(){
  saveTeams();if(changed)render()}
 async function backfillShort(){
  const need=TEAMS.filter(t=>!t.sn);if(!need.length)return;
- const lgs=[...new Set(need.map(t=>t.sp+'|'+t.lg[0]))];let changed=false;
+ const lgs=[...new Set(need.map(t=>t.sp+'|'+pickOf(t)))];let changed=false;
  await Promise.all(lgs.map(async k=>{const[sp,lg]=k.split('|');try{
   const L=await loadTeams(sp,lg);
-  need.filter(t=>t.sp===sp&&t.lg[0]===lg).forEach(t=>{const o=L.find(x=>String(x.id)===String(t.id));if(o&&o.s){t.sn=o.s;changed=true}})}catch{}}));
+  need.filter(t=>t.sp===sp&&pickOf(t)===lg).forEach(t=>{const o=L.find(x=>String(x.id)===String(t.id));if(o&&o.s){t.sn=o.s;changed=true}})}catch{}}));
  if(changed){saveTeams();render()}}
 function render(){
  const t=TEAMS.find(x=>x.k===cur);
@@ -431,8 +450,10 @@ function renderSettings(){
    <div class="cred">
     <h3>About &amp; Credits</h3>
     <p>Data comes from ESPN's public feeds, and team logos belong to the respective leagues and clubs. Your app preferences are stored only in this browser, with no accounts and no tracking. The app talks to no server other than ESPN's data feeds and image servers and the one hosting this page.</p>
+    <p>Designed by pritchyTim and built with Claude, in plain JavaScript, HTML, and CSS, with no outside libraries.</p>
     <p class="fine">Not affiliated with or endorsed by ESPN or any league or team. Feeds can change or disappear without notice, and data may be delayed or wrong.</p>
     <p class="fine">Version ${esc(RUNNING)}</p>
+    <p class="by">by pritchyTim</p>
    </div>`}
  else if(sv==='sports'){
   $('#st').innerHTML=`<h1 class="sh">Add a team</h1>
@@ -446,25 +467,28 @@ async function renderPicker(){
  const hd=`<h1 class="sh">${esc(name)}</h1><input class="srch" id="q" type="search" placeholder="Search teams" value="${esc(pQ)}" autocomplete="off" autocapitalize="off">`;
  if(!pList){$('#st').innerHTML=hd+'<div class="note">Loading teams…</div>';
   pList=await loadTeams(pSport,pLg);if(tok!==pTok)return}
- const has=id=>TEAMS.some(t=>t.sp===pSport&&String(t.id)===String(id)&&t.lg[0]===pLg);
+ const has=id=>TEAMS.some(t=>sameTeam(t,pSport,pLg,id));
  const q=pQ.trim().toLowerCase(),L=pList.filter(t=>!q||t.n.toLowerCase().includes(q));
  const body=!pList.length?'<div class="note">Couldn’t load teams. Check your connection and go back to try again.</div>':
   `<div class="pl">${L.map(t=>`<button class="opt" data-a="tm" data-id="${esc(t.id)}"><span class="tl">${t.l?`<img src="${esc(t.l)}" alt="" onerror="this.remove()">`:'<i style="background:'+(t.c||'var(--mute)')+'"></i>'}<b>${esc(t.n)}</b></span><span class="ck${has(t.id)?' on':''}">${has(t.id)?'✓':''}</span></button>`).join('')||'<div class="note" style="margin:8px 0">No matches.</div>'}</div>`;
  const keep=document.activeElement?.id==='q';
  $('#st').innerHTML=hd+body;
  if(keep){const q2=$('#q');q2.focus();q2.setSelectionRange(pQ.length,pQ.length)}}
+// "National teams" are picked like a league but follow every international competition at once (see NATIONAL / RUGBY_NATIONAL)
+const isNatLg=(sp,lg)=>(sp==='soccer'&&lg==='fifa.friendly')||(sp==='rugby'&&lg==='289234');
 async function loadTeams(sp,lg){
  // names + logos come from the standings feed (browser-readable for every league). Colors come from the /teams list,
  // which only some leagues allow from a web page, so it's best-effort and merged in by team id.
  const ck='ft_tl_'+sp+'_'+lg;
- let L=[];
+ let L=[];const seen=new Set();
  try{
-  const d=await j(`${SAPI}${sp}/${lg}/standings`),seen=new Set();
+  // national sides: the friendlies standings are empty, but the /teams list holds every nation (names, logos, colors)
+  const d=isNatLg(sp,lg)?{}:await j(`${SAPI}${sp}/${lg}/standings`);
   (function w(n){(n.standings?.entries||[]).forEach(e=>{const t=e.team;if(!t||seen.has(String(t.id)))return;seen.add(String(t.id));
     L.push({id:String(t.id),n:t.displayName||t.shortDisplayName||t.name,s:t.shortDisplayName||'',l:t.logos?.[0]?.href||fallback(lg,t.id)?.logo||'',c:'',a:''})});(n.children||[]).forEach(w)})(d)}catch{}
  try{
   const d=await j(`${API}${sp}/${lg}/teams?limit=1000&lang=en`),by={};
-  (d.sports?.[0]?.leagues?.[0]?.teams||[]).forEach(x=>{const t=x.team;if(t)by[String(t.id)]=t});
+  (d.sports?.[0]?.leagues?.[0]?.teams||[]).forEach(x=>{const t=x.team;if(t)by[String(t.id)]=t;if(t&&isNatLg(sp,lg)&&!seen.has(String(t.id))){seen.add(String(t.id));L.push({id:String(t.id),n:t.displayName||t.name,s:t.shortDisplayName||'',l:t.logos?.[0]?.href||'',c:'',a:''})}});
   L.forEach(t=>{const o=by[t.id];if(o){t.c=o.color?'#'+o.color:'';t.a=o.alternateColor?'#'+o.alternateColor:'';t.s=o.shortDisplayName||''}})}catch{}
  if(L.length){L.sort((a,b)=>a.n.localeCompare(b.n));if(L.some(t=>t.c))ls.set(ck,L);return L}
  const old=ls.get(ck,[]);return old.length?old:L}
@@ -506,23 +530,26 @@ function pickColor(sp,t,used,league){
  if(!c)c=PAL.find(p=>!used.has(p))||PAL[used.size%PAL.length];
  return c}
 // build a followed-team record. Soccer clubs follow their league plus its usual cups/Europe.
+// the picker list a followed team came from (national sides follow many competitions but are picked from one list)
+const pickOf=t=>t.pick||t.lg[0];
+const sameTeam=(t,sp,lg,id)=>t.sp===sp&&String(t.id)===String(id)&&pickOf(t)===lg;
 function mkTeam(sp,lg,t){
  const k=`${sp}:${lg}:${t.id}`,used=new Set(TEAMS.map(x=>x.c)),c=pickColor(sp,t,used,lg);
  // stand-in: the color came from the generic palette because ESPN (and our reference tables) had none; it can be corrected later
- return{k,n:t.n,sn:t.s||'',id:Number(t.id),sp,lg:sp==='soccer'?[lg,...(SOCCER_EXTRA[lg]||[])]:[lg],c,...(PAL.includes(c)&&!BRAND[sp==='soccer'?Number(t.id):'x']&&!/^#[0-9a-f]{6}$/i.test(t.c||'')&&!/^#[0-9a-f]{6}$/i.test(t.a||'')?{standIn:1}:{})}}
+ return{k,n:t.n,sn:t.s||'',id:Number(t.id),sp,lg:lg==='fifa.friendly'&&sp==='soccer'?NATIONAL.slice():lg==='289234'&&sp==='rugby'?RUGBY_NATIONAL.slice():sp==='soccer'?[lg,...(SOCCER_EXTRA[lg]||[])]:[lg],pick:lg,nat:(sp==='soccer'&&lg==='fifa.friendly')||(sp==='rugby'&&lg==='289234')?1:0,c,...(PAL.includes(c)&&!BRAND[sp==='soccer'?Number(t.id):'x']&&!/^#[0-9a-f]{6}$/i.test(t.c||'')&&!/^#[0-9a-f]{6}$/i.test(t.a||'')?{standIn:1}:{})}}
 // ESPN's own record for one team (color, alternate color, short name). Used when the picker list came without them.
 async function teamInfo(sp,lg,id){
  try{const d=await j(`${API}${sp}/${lg}/teams/${id}`),t=d.team||{};
   return{c:t.color?'#'+t.color:'',a:t.alternateColor?'#'+t.alternateColor:'',s:t.shortDisplayName||''}}catch{return null}}
 async function toggleTeam(id){
  const t=pList.find(x=>String(x.id)===String(id));if(!t)return;
- const i=TEAMS.findIndex(x=>x.sp===pSport&&String(x.id)===String(id)&&x.lg[0]===pLg);
+ const i=TEAMS.findIndex(x=>sameTeam(x,pSport,pLg,id));
  if(i>=0){removeTeam(TEAMS[i].k);renderSettings();return}
  // The picker list sometimes has no color for a team (ESPN leaves inactive or renamed teams out of its colors list). Ask ESPN for that one
  // team's own record BEFORE adding it, so it is added with its real color and never flashes a palette color first.
  const sp=pSport,lg=pLg;let info=null;
  if(!t.c&&!t.a){info=await teamInfo(sp,lg,t.id);if(pSport!==sp||pLg!==lg)return}
- if(TEAMS.some(x=>x.sp===sp&&String(x.id)===String(id)&&x.lg[0]===lg))return;
+ if(TEAMS.some(x=>sameTeam(x,sp,lg,id)))return;
  const tt=info?{...t,c:info.c||t.c,a:info.a||t.a,s:info.s||t.s}:t,nt=mkTeam(sp,lg,tt);TEAMS.push(nt);saveTeams();
  if(!TEAMS.some(x=>x.k===cur)||!cur){cur=nt.k;ls.set('ft_tab',cur)}refresh();renderSettings()}
 function removeTeam(k){
@@ -560,8 +587,8 @@ $('#x3').onclick=closeSettings;
 th.onclick=openSettings;
 let y0=null,pull=0;const ptr=$('#ptr');
 // pull-to-refresh only on the home list: never while any sheet is open, and never once the touch started inside a sheet
-const sheetOpen=()=>!!document.querySelector('#sheet.open,#sheet2.open,#sheet3.open,#sheet4.open');
-addEventListener('touchstart',e=>{y0=(scrollY<=0&&!busy&&!sheetOpen()&&!e.target.closest?.('#sheet,#sheet2,#sheet3,#sheet4'))?e.touches[0].clientY:null;pull=0},{passive:true});
+const sheetOpen=()=>!!document.querySelector('#sheet.open,#sheet2.open,#sheet3.open,#sheet4.open,#sheet5.open');
+addEventListener('touchstart',e=>{y0=(scrollY<=0&&!busy&&!sheetOpen()&&!e.target.closest?.('#sheet,#sheet2,#sheet3,#sheet4,#sheet5'))?e.touches[0].clientY:null;pull=0},{passive:true});
 addEventListener('touchmove',e=>{if(y0===null)return;
  if(sheetOpen()){y0=null;pull=0;ptr.style.height='0';ptr.textContent='';return}
  const dy=e.touches[0].clientY-y0;
@@ -628,17 +655,30 @@ const usDate=d=>{
  else if(x=t.match(/^(\d{4})-(\d{2})-(\d{2})/)){y=+x[1];m=+x[2];dd=+x[3]}
  else return t;
  try{return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString(undefined,{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'})}catch{return`${m}/${dd}/${y}`}};
+// Two fixed rows: the top three are always Age / Height / Weight (College: Class instead of Age); the lower row holds whatever else ESPN has for
+// that sport, in a set order, so a player never shows a different layout from a teammate unless ESPN really lacks a value.
+// ESPN bio fields by sport: college = NBA/NFL (and some NHL/MLB), hand = hockey (+ some college football), bats/throws = MLB.
+// "From" is the birthplace when ESPN has one ("Athens, Greece", "Saint Louis, MO"), otherwise the player's nation (all that ESPN lists for most soccer players).
+// Soccer has no preferred-foot field in ESPN's feeds, so its lower row is Born + From.
 function bioBlock(a){
  if(!a)return'';
- // soccer gives a nationality; the US sports give a birthplace ("Palmdale, CA") instead
- const from=a.citizenship||a.displayBirthPlace||a.birthPlace?.country||'';
+ const sp=pctx().sp,col=NCAA.has(pctx().lg);
+ const from=a.displayBirthPlace||a.birthPlace?.country||a.citizenship||'';
+ const school=a.college?.name||a.college?.shortName||a.collegeTeam?.displayName||'';
+ const hand=a.hand?.displayValue,bt=String(a.displayBatsThrows||'').split('/').map(s=>s.trim());
  // college athletes: ESPN gives class year (Freshman…Senior) and hometown, no date of birth
- const col=NCAA.has(curEv?.lg),cls=a.displayExperience||a.experience?.displayValue||'';
- const items=(col?[['Class',cls],['Height',a.displayHeight],['Weight',a.displayWeight],['Hometown',from]]:[['Age',a.age],['Height',a.displayHeight],['Weight',a.displayWeight],['Born',usDate(a.displayDOB||a.dateOfBirth)],['From',from]]).filter(x=>x[1]);
- // sixth box (only when ESPN has one): hockey shooting hand, or baseball bats/throws
- const hand=a.hand?.displayValue,bt=a.displayBatsThrows;
- if(bt)items.push(['Bats / Throws',bt]);else if(hand)items.push(['Shoots',hand]);
- return items.length?`<div class="bio${items.length===5?' b5':items.length===4?' b4':''}">${items.slice(0,6).map(x=>`<div><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')}</div>`:''}
+ const cls=a.displayExperience||a.experience?.displayValue||'';
+ const top=[[col?'Class':'Age',col?cls:a.age],['Height',a.displayHeight],['Weight',a.displayWeight]];
+ let low;
+ if(col)low=[['Hometown',from],['Shoots',hand]];
+ else if(sp==='soccer')low=[['Born',usDate(a.displayDOB||a.dateOfBirth)],['From',from]];
+ else if(sp==='baseball')low=[['Bats',bt[0]],['Throws',bt[1]],['College',school],['From',from]];
+ else if(sp==='hockey')low=[['Shoots',hand],['College',school],['From',from]];
+ else low=[['College',school],['From',from]];
+ const rows=[top.filter(x=>x[1]),low.filter(x=>x[1])].filter(r=>r.length);
+ // top row is three equal boxes; the lower row is two or three boxes that share its width (longer values like a college name need the room)
+ const box=(x,span)=>`<div style="grid-column:span ${span}"><b>${esc(x[1])}</b><span>${esc(x[0])}</span></div>`;
+ return rows.length?`<div class="bio">${rows.map(r=>r.map(x=>box(x,6/r.length)).join('')).join('')}</div>`:''}
 // a stats table: first column = row name, then one column per stat label
 function statTable(labels,rows,cls){
  if(!labels?.length||!rows?.length)return'';
@@ -681,14 +721,60 @@ function renderPlayer(sp,P,fallbackName){
  const sub=[jersey,pos,team].filter(Boolean).join(' · ');
  const body=bioBlock(a)+seasonBlock(ov)+gamesBlock(ov)+historyBlock(sp,P?.st);
  return`<div class="who">${pic}<div><h1>${esc(name)}</h1>${sub?`<div class="sub">${esc(sub)}</div>`:''}</div></div>`+(body||'<div class="note">No profile details available for this player yet.</div>')}
-async function openPlayer(id,name){
- const sp=curEv?.sp||'soccer',lg=curEv?.lg,tok=++pfTok;
+// ctx = {sp,lg} of where the tap came from. A match page supplies it through curEv; the roster screen passes its own, since no match is open there.
+let pfCtx=null;
+const pctx=()=>pfCtx||{sp:curEv?.sp||'soccer',lg:curEv?.lg};
+async function openPlayer(id,name,ctx){
+ pfCtx=ctx||null;
+ const {sp,lg}=pctx(),tok=++pfTok;
  $('#sheet4').classList.add('open');$('#sheet4').scrollTop=0;
  const col=(TEAMS.find(t=>t.k===cur)||{}).c;if(col)$('#sheet4').style.setProperty('--ac',col);
  $('#pf').innerHTML=`<div class="who"><div class="ini">${esc(initials(name))}</div><div><h1>${esc(name||'Player')}</h1></div></div><div class="note">Loading profile…</div>`;
  let P=null;try{P=await getPlayer(sp,lg,id)}catch{}
  if(tok!==pfTok)return;
  $('#pf').innerHTML=P?renderPlayer(sp,P,name):`<div class="who"><div class="ini">${esc(initials(name))}</div><div><h1>${esc(name||'Player')}</h1></div></div><div class="note">Couldn’t load this player’s profile. Check your connection and try again.</div>`}
+// ---------- team roster ----------
+// Tapping a team (the toggle on a match page, or a row in a standings table) opens its full roster. ESPN has rosters for every sport here except rugby,
+// which only publishes the two match-day squads, so rugby keeps the old Last/Next peek rows instead (see hasRoster).
+const hasRoster=sp=>sp!=='rugby';
+let roTok=0,roCtx=null;
+async function getRoster(sp,lg,id){
+ const ck=`ft_r_${sp}_${lg}_${id}`,c=ls.get(ck,null);
+ if(c&&Date.now()-c.ts<6*36e5)return c;
+ const r=await j(`${API}${sp}/${lg}/teams/${id}/roster`);
+ let at=r.athletes||[];
+ // football, baseball and hockey come grouped by position; soccer and basketball come as one flat list
+ const groups=at[0]?.items?at.map(g=>({n:g.position||'',a:g.items})):[{n:'',a:at}];
+ const out={ts:Date.now(),team:r.team?.displayName||'',coach:(r.coach||[])[0]?[(r.coach[0].firstName||''),(r.coach[0].lastName||'')].join(' ').trim():'',groups:groups.map(g=>({n:g.n,a:g.a.map(a=>({id:a.id,n:a.displayName||a.fullName,j:a.jersey||'',p:a.position?.abbreviation||'',pn:a.position?.displayName||'',h:a.headshot?.href||'',inj:(a.injuries||[]).length>0}))}))};
+ ls.set(ck,out);return out}
+// group headings: ESPN's own names where it sends groups; soccer and basketball are split by position here
+const SOCCER_POS={G:'Goalkeepers',D:'Defenders',M:'Midfielders',F:'Forwards'};
+// ESPN's own football group names, tidied for reading
+const GROUP_NAME={specialTeam:'Special teams',injuredReserveOrOut:'Injured reserve / out',practiceSquad:'Practice squad'};
+function rosterGroups(sp,R){
+ const flat=R.groups.length===1&&!R.groups[0].n;
+ if(!flat)return R.groups.filter(g=>g.a.length).map(g=>({n:GROUP_NAME[g.n]||g.n.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^\w/,x=>x.toUpperCase()),a:g.a}));
+ const a=R.groups[0].a;
+ if(sp==='soccer')return Object.keys(SOCCER_POS).map(k=>({n:SOCCER_POS[k],a:a.filter(x=>x.p===k)})).filter(g=>g.a.length);
+ return[{n:'',a}]}
+function rosterRows(sp,R){
+ const rowFor=x=>{const pic=x.h?`<img class="hs" src="${esc(x.h)}" alt="" onerror="this.remove()">`:'';
+  return`<button class="p" data-pid="${esc(x.id)}">${pic}<i>${esc(x.j)}</i><span>${esc(x.n)}${x.inj?' <small>injured</small>':''}</span><em>${esc(x.p)}</em></button>`};
+ return rosterGroups(sp,R).map(g=>(g.n?`<h4>${esc(g.n)}</h4>`:'')+`<div class="pl">${g.a.map(rowFor).join('')}</div>`).join('')}
+async function openRoster(team,sp,lg){
+ const tok=++roTok,name=team.displayName||team.name||'Team';roCtx={sp,lg};
+ const mine=TEAMS.find(x=>x.sp===sp&&String(x.id)===String(team.id));
+ $('#sheet5').style.setProperty('--ac',mine?mine.c:lineColor(team));
+ $('#sheet5').classList.add('open');$('#sheet5').scrollTop=0;
+ $('#ro').innerHTML=`<h1 class="sh">${esc(name)}</h1><div class="note">Loading roster…</div>`;
+ try{
+  const R=await getRoster(sp,lg,team.id);if(tok!==roTok)return;
+  const rows=rosterRows(sp,R);
+  $('#ro').innerHTML=`<div class="rost"><h1 class="sh">${esc(R.team||name)}</h1>${R.coach?`<div class="coach">Head coach: ${esc(R.coach)}</div>`:''}${rows||'<div class="note">No roster is listed for this team yet.</div>'}</div>`}
+ catch{if(tok===roTok)$('#ro').innerHTML=`<h1 class="sh">${esc(name)}</h1><div class="note">Couldn’t load this roster. Check your connection and tap the team again.</div>`}}
+$('#x5').onclick=()=>{roTok++;$('#sheet5').classList.remove('open')};
+// a player tapped on the roster opens the same profile as a name on a match page
+$('#ro').addEventListener('click',e=>{const n=e.target.closest('[data-pid]');if(n)openPlayer(n.dataset.pid,n.querySelector('span')?.firstChild?.textContent||'',roCtx)});
 // one handler for every tappable name on the match screen (works for rows added later too)
 $('#det').addEventListener('click',e=>{const n=e.target.closest('[data-pid]');if(n)openPlayer(n.dataset.pid,n.textContent)});
 $('#x4').onclick=()=>{pfTok++;$('#sheet4').classList.remove('open')};
@@ -742,6 +828,12 @@ function slotXg(e,d,X){
  const row=document.createElement('div');row.className='st';
  row.innerHTML=`<b>${a.toFixed(2)}</b><span>xG</span><b>${b.toFixed(2)}</b>`;
  goals.after(row)}
+// Red LIVE badge + the game clock for a match in progress (ESPN's own short status: "86'", "45'+8'", "Q3 4:12", "Halftime"). Empty for every other state.
+function liveTag(d,e){
+ const s=d.header?.competitions?.[0]?.status||{},t=s.type||{};
+ if((t.state||'')!=='in'&&e.state!=='in')return'';
+ const clock=t.shortDetail||t.detail||s.displayClock||'';
+ return`<div class="lvl"><span class="live">LIVE</span>${clock?` <span class="lv">${esc(clock)}</span>`:''}</div>`}
 function head(d,e){
  const cs=d.header?.competitions?.[0]?.competitors;if(!cs)return'';
  const o=e.sp==='soccer'||e.sp==='rugby'?cs.slice().sort(a=>a.homeAway==='home'?-1:1):cs.slice().sort(a=>a.homeAway==='away'?-1:1);
@@ -749,12 +841,13 @@ function head(d,e){
  const rk=x=>{const r=x.rank??x.curatedRank?.current;return r>0&&r<=25?`<small class="rk">#${r}</small> `:''};
  const tm=x=>{const lg=x.team?.logos?.[0]?.href||fallback(e.lg,x.team?.id)?.logo;return`<div>${lg?`<img src="${esc(lg)}" alt="" onerror="this.remove()">`:''}${rk(x)}${esc(x.team?.displayName)}</div>`};
  let h=`<div class="big">${tm(o[0])}<span class="n">${esc(sc(o[0]))}–${esc(sc(o[1]))}</span>${tm(o[1])}</div>`;
- h+=`<div class="meta">${esc(new Date(e.date).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))} · ${esc(e.comp)}</div>`;
+ h+=liveTag(d,e)+`<div class="meta">${esc(new Date(e.date).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}))} · ${esc(e.comp)}</div>`;
  // rugby: ESPN sends no per-half scoring (every match arrives as 0 | full score | 0 | 0), so a half-by-half table would be wrong. The header score stands alone.
  if(e.sp!=='soccer'&&e.sp!=='rugby'&&o[0].linescores?.length){
   const n=o[0].linescores.length;
-  // column labels per sport: innings (extras numbered), periods (OT/SO), or quarters (OT)
-  const lab=i=>e.sp==='baseball'?String(i+1):e.sp==='hockey'?(i<3?String(i+1):i===3?'OT':'SO'):(i<4?'Q'+(i+1):'OT');
+  // column labels per sport: innings (extras numbered), periods (P1-P3, OT/SO), halves (H1/H2, OT: men's college basketball) or quarters (Q1-Q4, OT)
+  const halves=NCAA.has(e.lg)&&e.sp==='basketball',reg=halves?2:4;
+  const lab=i=>e.sp==='baseball'?String(i+1):e.sp==='hockey'?(i<3?'P'+(i+1):i===3?'OT':'SO'):(i<reg?(halves?'H':'Q')+(i+1):'OT');
   h+=`<div class="tw"><table><tr><th></th>${o[0].linescores.map((_,i)=>`<th>${lab(i)}</th>`).join('')}<th>T</th></tr>`+o.map(x=>`<tr><td>${esc(x.team?.abbreviation)}</td>${(x.linescores||[]).slice(0,n).map(l=>`<td>${esc(l.displayValue)}</td>`).join('')}<td><b>${esc(sc(x))}</b></td></tr>`).join('')+'</table></div>'}
  return h}
 function stats(ts,n,pre){
@@ -799,10 +892,13 @@ $('#det').addEventListener('click',e=>{
  const mb=v.size?` · ${(v.size/1e6).toFixed(0)} MB`:'';
  box.innerHTML=`<video controls playsinline preload="none" poster="${esc(v.thumbnail||'')}" src="${esc(clipSrc(v))}"></video><div class="cliptxt">${esc(v.headline||'')}<small>${esc(v.duration||'')}s${mb} · streams when you press play</small></div>`;
  row.after(box);b.classList.add('on')});
-// tapping a tab re-draws only that toggle's own box
+// tapping a tab re-draws only that toggle's own box. Tapping the tab that is already selected opens that team's roster instead
+// (every sport but rugby, which has no roster to show; there the tap does nothing).
 $('#det').addEventListener('click',e=>{
  const b=e.target.closest('[data-tg]');if(!b)return;
  const [g,i]=b.dataset.tg.split(':'),def=tgDef[g];if(!def)return;
+ const sel=Math.min(tgSel[g]??0,def.tabs.length-1);
+ if(+i===sel){const t=def.tabs[+i].team;if(t&&curEv&&hasRoster(curEv.sp))openRoster(t,curEv.sp,curEv.lg);return}
  tgSel[g]=+i;const w=b.closest('.tgw');if(w)w.outerHTML=toggled(g,def.tabs,def.body)});
 const evRow=(tag,text,sub,html)=>`<div class="ev"><b>${esc(tag)}</b><span>${html!=null?html:esc(text)}${sub?`<br><em style="color:var(--mute);font-style:normal">${esc(sub)}</em>`:''}</span></div>`;
 // Short tab label. US leagues: the nickname ("Chicago Bears" -> "Bears", "Boston Red Sox" -> "Red Sox").
@@ -903,6 +999,24 @@ const periodScore=x=>x; // (kept for clarity: score text is already "away–home
 function lineup(rs,i){
  const r=rs[i]||rs[0],L=r.roster||[],st=L.filter(p=>p.starter),sb=L.filter(p=>!p.starter);
  return(st.length?'<div class="pl">'+st.map(pl).join('')+'</div>':'')+(sb.length?'<h4>Substitutes</h4><div class="pl">'+sb.map(pl).join('')+'</div>':'')+(!L.length?'<div class="note">Lineup not available.</div>':'')}
+// Key events (soccer): goals, cards, substitutions, and penalties that did not go in, each with the minute and the players involved.
+// ESPN also lists kickoff, half-time, delays and similar markers; those carry no player and are left out.
+// Goals: first player scored, second (if any) assisted. Substitutions: first player came on, second went off.
+function keyEvents(d){
+ const K=(d.keyEvents||[]).filter(k=>/^(Goal|Own Goal|Penalty - (Scored|Saved|Missed)|Yellow Card|Red Card|Substitution)/.test(k.type?.text||''));
+ if(!K.length)return'';
+ const who=(k,i)=>{const a=(k.participants||[])[i]?.athlete;return a?pname(a):''};
+ const rows=K.map(k=>{
+  const t=k.type.text,min=(k.clock?.displayValue||'').replace(/'/g,'’'),team=shortName(k.team)||'';
+  let ic,line;
+  if(t==='Own Goal'){ic='⚽';line=`${who(k,0)} <small>own goal</small>`}
+  else if(/^Goal|Penalty - Scored/.test(t)){ic='⚽';const a=who(k,1);line=`${who(k,0)}${/Penalty/.test(t)?' <small>pen</small>':''}${a?` <small>assist ${a}</small>`:''}`}
+  else if(/Penalty/.test(t)){ic='✕';line=`${who(k,0)} <small>penalty ${/Saved/.test(t)?'saved':'missed'}</small>`}
+  else if(t==='Yellow Card'){ic='<span class="cd y"></span>';line=who(k,0)}
+  else if(t==='Red Card'){ic='<span class="cd r"></span>';line=who(k,0)}
+  else{ic='⇄';line=`${who(k,0)} <small>on for ${who(k,1)}</small>`}
+  return`<div class="ev ke"><b>${esc(min)}</b><span class="kc">${ic}</span><span>${line}<small class="kt">${esc(team)}</small></span></div>`});
+ return`<h3>Key events</h3><div class="pl">${rows.join('')}</div>`}
 function soccer(d,e,X){
  let h='';learnShorts(d);
  const rs=(d.rosters||[]).slice().sort(byHome);
@@ -913,7 +1027,7 @@ function soccer(d,e,X){
  const sc=id=>{const c=cs.find(x=>String(x.team?.id)===String(id));return c?(c.score&&typeof c.score==='object'?c.score.displayValue:c.score):''};
  const goals=ts.length>=2?['Goals',sc(ts[0].team?.id),sc(ts[1].team?.id)]:null;
  const xg=X&&ts.length>=2&&X[ts[0].team?.id]!=null&&X[ts[1].team?.id]!=null?['xG',X[ts[0].team.id].toFixed(2),X[ts[1].team.id].toFixed(2)]:null;
- return h+stats(d.boxscore?.teams,10,[goals,xg].filter(Boolean))}
+ return h+stats(d.boxscore?.teams,10,[goals,xg].filter(Boolean))+keyEvents(d)}
 
 // ---------- rugby ----------
 // ESPN publishes only the two squads for rugby (15 starters + 8 replacements each): no box score, no scoring list, no team stats.
@@ -968,9 +1082,42 @@ function nhl(d){
 const SAPI='https://site.api.espn.com/apis/v2/sports/';
 // standings tabs for a team: [ctxKey, label, kind] where kind t=table, tm=table+matches, p=path through the competition
 const CUPS=new Set(['eng.fa','eng.league_cup']);
+// Stage pills under a competition. "This week" always exists; "Groups" and "Knockout" appear only when this competition has them.
+// ESPN labels each game's stage in seasonType.name ("Group Stage", "League Phase", "Round of 16", "Quarterfinals", "Semifinals", "Final").
+const GROUP_RE=/group|league phase/i,KO_RE=/round of|quarter|semi|final|knockout|play-?off|leg|3rd-place|third-place/i;
+const stageOf=e=>GROUP_RE.test(e.st||'')?'g':KO_RE.test(e.st||'')||e.rd?'k':'';
+function stagesFor(t,lg){
+ const L=(data[t.k]?.ev||[]).filter(e=>e.lg===lg),has=k=>L.some(e=>stageOf(e)===k);
+ return[['w','This week'],...(has('g')?[['g','Groups']]:[]),...(has('k')?[['k','Knockout']]:[])]}
+// Which competition opens first for a national side. Prestige order is the order of NATIONAL (World Cup > Euros/Copa/Gold Cup/AFCON >
+// Nations League > qualifiers > friendlies). The tab you land on is the one that is actually in play:
+//   1) a competition with a game live now, or within the next week, or finished in the last 3 days (ties go to the more prestigious one);
+//   2) otherwise the competition holding the team's NEXT game if it is within 60 days (ties within two weeks of it go to the more prestigious one);
+//   3) otherwise the competition of the team's MOST RECENT game, so a tournament that is months away does not hide the one just played;
+//   4) otherwise the most prestigious competition the team has any game in.
+// Friendlies and one-off test matches only win when nothing else has a game, since they have no table.
+function natDefault(t){
+ const ev=(data[t.k]?.ev||[]).filter(e=>!e.ppd),now=Date.now(),time=e=>new Date(e.date).getTime();
+ const rank=lg=>{const i=t.lg.filter(x=>x!=='fifa.friendly').indexOf(lg);return i<0?99:i};
+ const pick=L=>L.length?L.slice().sort((a,b)=>rank(a.lg)-rank(b.lg)||time(a)-time(b))[0].lg:'';
+ const real=ev.filter(e=>e.lg!=='fifa.friendly'&&e.lg!=='289234');
+ const near=e=>e.state==='in'||(time(e)>now-3*864e5&&time(e)<now+7*864e5);
+ const hot=pick(real.filter(near));if(hot)return hot;
+ const upcoming=real.filter(e=>!(e.done||e.state==='post')&&time(e)>now).sort((a,b)=>time(a)-time(b));
+ if(upcoming.length&&time(upcoming[0])-now<60*864e5){const soon=upcoming[0];return pick(upcoming.filter(e=>time(e)-time(soon)<14*864e5))}
+ const past=real.filter(e=>time(e)<=now).sort((a,b)=>time(b)-time(a));
+ if(past.length)return past[0].lg;
+ return pick(real)||pick(ev)||t.lg[0]}
+// national-team tabs: only competitions this side actually has games in (a nation is in a few of the 14), most prestigious first.
+// Friendlies have no table, so they are a matches-only tab.
+function natCtx(t){
+ const ev=data[t.k]?.ev||[],has=lg=>ev.some(e=>e.lg===lg);
+ const L=t.lg.filter(has);
+ return(L.length?L:[t.lg[0]]).map(lg=>[lg,COMP[lg]||lg,lg==='fifa.friendly'?'m':'tm'])}
 function ctxFor(t){
+ if(t.nat&&t.sp==='soccer')return natCtx(t);
  if(t.sp==='soccer')return t.lg.map((lg,i)=>[lg,COMP[lg]||lg,CUPS.has(lg)?'p':i===0?'t':'tm']);
- const lg=t.lg[0];if(t.sp==='rugby')return[[lg,'Table','t']];
+ const lg=t.lg[0];if(t.sp==='rugby')return t.nat?natCtx(t).map(c=>[c[0],c[1],c[2]==='m'?'m':'tm']):[[lg,'Table','t']];
  return[[lg,'Standings','t'],[lg+':po',NCAA.has(lg)?'Postseason':'Playoffs','p']]}
 const COLS={soccer:[['gamesPlayed','P'],['wins','W'],['ties','D'],['losses','L'],['pointDifferential','GD'],['points','Pts']],
  football:[['wins','W'],['losses','L'],['ties','T'],['winPercent','PCT'],['pointsFor','PF'],['pointsAgainst','PA']],
@@ -981,6 +1128,7 @@ const COLS={soccer:[['gamesPlayed','P'],['wins','W'],['ties','D'],['losses','L']
 let curEv=null,fromSt=false,sTeam=TEAMS[0]?.k||'',sCtx=TEAMS[0]?.lg[0]||'',sTok=0;
 const ctxKey=e=>e.lg+(e.po?':po':'');
 function defCtx(t){
+ if(t.nat)return natDefault(t);
  const ev=data[t.k]?.ev||[],nx=ev.find(e=>!(e.done||e.state==='post')),po=nx?nx.po:ev[ev.length-1]?.po;
  return t.sp==='soccer'?t.lg[0]:t.lg[0]+(po?':po':'')}
 function groups(d,lg){
@@ -1016,14 +1164,22 @@ function tbl(g,t){
  const C=COLS[t.sp];
  return`<h3>${esc(g.name)}</h3><div class="tw"><table class="stb"><tr><th>#</th><th>Team</th>${C.map(c=>`<th>${c[1]}</th>`).join('')}</tr>`+
   g.rows.map((r,i)=>`<tr class="${r.id===String(t.id)?'me':''} tt" data-tm="${esc(r.id)}" data-n="${esc(r.n)}"><td>${esc(r.s.rank||r.s.playoffSeed||i+1)}</td><td>${r.l?`<img src="${esc(r.l)}" alt="" onerror="this.remove()">`:''}${esc(r.n)}</td>${C.map(c=>`<td>${esc(r.s[c[0]]??'')}</td>`).join('')}</tr>`).join('')+'</table></div>'}
+// "Mar 27" this year, "Mar 27, 2027" any other year: international competitions span several years, so the year matters
+const dayLabel=d=>d.toLocaleDateString(undefined,d.getFullYear()===new Date().getFullYear()?{month:'short',day:'numeric'}:{month:'short',day:'numeric',year:'numeric'});
 function matches(t,c){
  const L=(data[t.k]?.ev||[]).filter(e=>ctxKey(e)===c);
  if(!L.length)return'<h3>Your matches</h3><div class="note">No games in this competition yet.</div>';
- return'<h3>Your matches</h3><div class="pl">'+L.map(e=>{
+ // same order as the home screen: what is on or coming up first (soonest first), then results below it (newest first).
+ // A small heading at each change keeps past and future unambiguous.
+ const isDone=e=>e.done||e.state==='post',t0=e=>new Date(e.date).getTime();
+ const live=L.filter(e=>e.state==='in'),next=L.filter(e=>e.state!=='in'&&!isDone(e)).sort((a,b)=>t0(a)-t0(b)),past=L.filter(e=>e.state!=='in'&&isDone(e)).sort((a,b)=>t0(b)-t0(a));
+ let last='';
+ return'<h3>Your matches</h3><div class="pl">'+[...live,...next,...past].map(e=>{
   const d=new Date(e.date),dn=e.done||e.state==='post';
+  const grp=e.state==='in'?'Live now':dn?'Played':'Upcoming',head=grp!==last?`<div class="mgh">${grp}</div>`:'';last=grp;
   const r=e.ppd?'Postponed':dn?(rev.has(key(e))?`${esc(e.us)}–${esc(e.th)}`:'Not revealed'):clock(d,e);
   const tap=(e.done||e.state==='post'||e.state==='in')&&!e.ppd;
-  return`<${tap?'button':'div'} class="p${tap?' tp':''}"${tap?` data-m="${esc(key(e))}"`:''}><i style="width:64px">${esc(d.toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</i><span>${e.home?'vs':'at'} ${esc(e.on)}${e.rd?`<br><small style="color:var(--mute)">${esc(e.rd)}</small>`:''}</span><em>${r}${tap?' ›':''}</em></${tap?'button':'div'}>`}).join('')+'</div>'}
+  return`<${tap?'button':'div'} class="p${tap?' tp':''}"${tap?` data-m="${esc(key(e))}"`:''}><i style="width:auto;min-width:64px;white-space:nowrap">${esc(dayLabel(d))}</i><span>${e.home?'vs':'at'} ${esc(e.on)}${e.rd?`<br><small style="color:var(--mute)">${esc(e.rd)}</small>`:''}</span><em>${r}${tap?' ›':''}</em></${tap?'button':'div'}>`.replace(/^/,head)}).join('')+'</div>'}
 // "your path" bracket: one column per round the team has reached, built from the team's own schedule.
 // Only rounds that exist in the feed are drawn (later rounds aren't known until teams advance). Scores respect spoiler hiding.
 function bracket(t,c){
@@ -1049,13 +1205,17 @@ function bracket(t,c){
   return`<div class="bk"><div class="bkh">${esc(r.n)}</div><div class="bkc ${cls}"${tapKey?` data-m="${esc(tapKey)}"`:''}>${opp.ol?`<img src="${esc(opp.ol)}" alt="" onerror="this.remove()">`:''}<b>${esc(opp.on)}</b><span class="bkr">${res}</span>${sub?`<small>${sub}</small>`:''}</div></div>`}).join('<div class="bka">›</div>');
  return`<h3>Path</h3><div class="bkw">${cols}</div>`}
 function openStandings(k,c){sTeam=k;sCtx=c;$('#sheet2').classList.add('open');$('#sheet2').scrollTop=0;renderStandings()}
+// scroll a row of pills so the selected one is visible (called after any pill row is drawn)
+const showSelected=()=>document.querySelectorAll('#sd .chips').forEach(r=>{const on=r.querySelector('button.on');if(on)r.scrollLeft=Math.max(0,on.offsetLeft-12)});
 async function renderStandings(){
  const tok=++sTok,t=TEAMS.find(x=>x.k===sTeam),CX=ctxFor(t),cx=CX.find(c=>c[0]===sCtx)||CX[0];
  document.documentElement.style.setProperty('--ac',t.c);
  const hd=`<h1 class="sh">${esc(t.n)}</h1><div class="chips">${CX.map(c=>`<button data-c="${c[0]}" class="${c[0]===cx[0]?'on':''}">${esc(c[1])}</button>`).join('')}</div>`;
  const mt=cx[2]!=='t'?matches(t,cx[0]):'';
- if(cx[2]==='p'){const b=bracket(t,cx[0]);$('#sd').innerHTML=hd+(b||'<div class="note">No games in this competition yet.</div>')+mt;return}
- $('#sd').innerHTML=hd+'<div class="note">Loading table…</div>'+mt;
+ // friendlies (matches-only tab): no table exists for them, so show just the team's matches in that competition
+ if(cx[2]==='m'){$('#sd').innerHTML=hd+mt;showSelected();return}
+ if(cx[2]==='p'){const b=bracket(t,cx[0]);$('#sd').innerHTML=hd+(b||'<div class="note">No games in this competition yet.</div>')+mt;showSelected();return}
+ $('#sd').innerHTML=hd+'<div class="note">Loading table…</div>'+mt;showSelected();
  let gs;
  if(t.sp==='football'&&!NCAA.has(t.lg[0])){const r=await Promise.all([getStand(t,cx[0],'?level=3'),getStand(t,cx[0],'')]);gs=[...(r[0]||[]),...(r[1]||[])]}
  else gs=(await getStand(t,cx[0],''))||[];
@@ -1066,13 +1226,13 @@ async function renderStandings(){
  const isConf=g=>/conference/i.test(g.name);
  gs=t.sp==='football'&&!NCAA.has(t.lg[0])?[...gs.filter(g=>mine(g)&&!isConf(g)),...gs.filter(g=>mine(g)&&isConf(g)),...gs.filter(g=>!mine(g)&&isConf(g))]:[...gs.filter(mine),...gs.filter(g=>!mine(g))];
  if(NCAA.has(t.lg[0]))gs=gs.filter(mine);
- $('#sd').innerHTML=hd+(gs.length?gs.map(g=>tbl(g,t)).join(''):'<div class="note">Couldn’t load standings. Check your connection and try again.</div>')+mt}
+ $('#sd').innerHTML=hd+(gs.length?gs.map(g=>tbl(g,t)).join(''):'<div class="note">Couldn’t load standings. Check your connection and try again.</div>')+mt;showSelected()}
 const peekCache={},peekEv={};
 async function teamGames(tm,n){
  const t=TEAMS.find(x=>x.k===sTeam),lg=(sCtx||'').split(':')[0]||t.lg[0],sp=t.sp,k=sp+':'+lg+':'+tm,c=peekCache[k];
  if(c&&Date.now()-c.ts<6e5)return c.ev;
  const rec={k,n,id:Number(tm),sp,lg:sp==='soccer'?t.lg:[lg]};
- const own=TEAMS.find(x=>x.sp===sp&&String(x.id)===String(tm)&&x.lg[0]===lg);
+ const own=TEAMS.find(x=>sameTeam(x,sp,lg,tm));
  const ev=own&&data[own.k]?data[own.k].ev:await fetchTeam(rec);
  peekCache[k]={ts:Date.now(),ev};return ev}
 // ---- league fixtures: every game in the competition over the next 7 days (today first), grouped by day ----
@@ -1112,10 +1272,23 @@ function lgBody(g,t){
   return`<div class="dh${td?' today':''}"${td?' id="lgToday"':''}>${td?'Today · ':''}${esc(x.d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))}</div>`+(x.empty?'<div class="note" style="margin:0 0 8px">No games today.</div>':x.g.map(e=>lgRow(e,ids.has(e.h.id)||ids.has(e.a.id))).join(''))}).join('')+'</div>'}
 // open with today at the top of the screen (last week sits above it, a scroll away)
 function lgToTop(){const el=document.querySelector('#lgToday'),sh=$('#sheet2');if(el&&el.offsetTop!=null&&sh)sh.scrollTop=Math.max(0,el.offsetTop-12)}
-async function openLeague(t,lg){
- const tok=++lgTok;lgSp=t.sp;lgKey=lg;
+let lgStage='w';
+// header for the competition screen: back pill, then one pill per stage this competition has for the followed team
+const lgHead=(t,lg)=>`<h1 class="sh">${esc(COMP[lg]||lg)}</h1><div class="chips"><button data-back="1">‹ Standings</button>${stagesFor(t,lg).map(x=>`<button data-stg="${x[0]}" class="${x[0]===lgStage?'on':''}">${x[1]}</button>`).join('')}</div>`;
+// Groups: the competition's group tables, the followed team's group first. Knockout: the team's own knockout path, as on the cup tab.
+async function stageBody(t,lg){
+ if(lgStage==='k'){const b=bracket(t,lg);return b||'<div class="note">No knockout games yet.</div>'}
+ const gs=(await getStand(t,lg,''))||[];
+ const mine=g=>g.rows.some(r=>r.id===String(t.id)),seen=new Set(),u=gs.filter(g=>!seen.has(g.name)&&seen.add(g.name));
+ const L=[...u.filter(mine),...u.filter(g=>!mine(g))];
+ return L.length?L.map(g=>tbl(g,t)).join(''):'<div class="note">No group tables for this competition.</div>'}
+async function openLeague(t,lg,stage){
+ const tok=++lgTok;lgSp=t.sp;lgKey=lg;lgStage=stage||'w';
  document.documentElement.style.setProperty('--ac',t.c);
- const hd=`<h1 class="sh">${esc(COMP[lg]||lg)}</h1><div class="chips"><button data-back="1">‹ Standings</button><button class="on">This week</button></div>`;
+ const hd=lgHead(t,lg);
+ if(lgStage!=='w'){$('#sd').innerHTML=hd+'<div class="note">Loading…</div>';$('#sheet2').scrollTop=0;
+  try{const b=await stageBody(t,lg);if(tok===lgTok)$('#sd').innerHTML=hd+b}catch{if(tok===lgTok)$('#sd').innerHTML=hd+'<div class="note">Couldn’t load this stage. Check your connection and tap again.</div>'}
+  return}
  $('#sd').innerHTML=hd+'<div class="note">Loading games…</div>';$('#sheet2').scrollTop=0;
  try{const g=await leagueGames(t.sp,lg);if(tok!==lgTok)return;$('#sd').innerHTML=hd+lgBody(g,t);lgToTop()}
  catch{if(tok===lgTok)$('#sd').innerHTML=hd+'<div class="note">Couldn’t load this competition’s games. Check your connection and tap the league again.</div>'}}
@@ -1125,6 +1298,10 @@ $('#sd').addEventListener('click',e=>{
   if(!rev.has(m.dataset.pm)){rev.add(m.dataset.pm);ls.set('ft_rev',[...rev]);if(!(ev.done||ev.state==='post')){liveSeen.add(m.dataset.pm);saveLive()}updatePins();const row=m.closest('tr.pk')?.previousElementSibling;if(row){const t=TEAMS.find(x=>x.k===sTeam);const P=peekGames(peekCache[Object.keys(peekCache).find(k=>peekCache[k].ev.includes(ev))].ev);m.closest('.peek').innerHTML=peekRows(P,t)}return}
   openDetail(ev,true);return}
  const r=e.target.closest('tr.tt');
+ // a team row opens that team's roster (every sport but rugby, whose rows keep the Last/Next peek below)
+ if(r&&hasRoster(TEAMS.find(x=>x.k===sTeam)?.sp)){
+  const t=TEAMS.find(x=>x.k===sTeam),lg=(sCtx||'').split(':')[0]||t.lg[0];
+  openRoster({id:r.dataset.tm,displayName:r.dataset.n},t.sp,lg);return}
  if(r){
   const open=r.nextElementSibling&&r.nextElementSibling.classList.contains('pk'),was=document.querySelectorAll?[...document.querySelectorAll('#sd tr.pk')]:[];
   was.forEach(x=>{x.previousElementSibling?.classList.remove('sel');x.remove()});
@@ -1145,18 +1322,20 @@ $('#sd').addEventListener('click',e=>{
    // the match page wants the team-schedule shape (us / them); open it from the home side
    openDetail({id:ev.id,lg:ev.lg,sp:ev.sp,date:ev.date,state:ev.state,done:ev.done,comp:COMP[ev.lg]||'',home:true,on:ev.a.n,ol:ev.a.l,us:ev.h.s,th:ev.a.s,w:ev.h.w?1:ev.a.w?-1:0,tv:ev.tv,rd:ev.rd},true)}
   return}
+ const sg=e.target.closest('[data-stg]');
+ if(sg){const t=TEAMS.find(x=>x.k===sTeam);if(t&&sg.dataset.stg!==lgStage)openLeague(t,lgKey,sg.dataset.stg);return}
  const b=e.target.closest('[data-c]');
  if(b){
   // tapping the league pill that is already selected opens that league's fixtures for the week
   const t=TEAMS.find(x=>x.k===sTeam);if(t&&b.classList.contains('on')){openLeague(t,b.dataset.c.split(':')[0]);return}
   sCtx=b.dataset.c;renderStandings()}});
 function lgRedraw(t){const g=lgCache[lgSp+':'+lgKey]?.g||[];
- const hd=`<h1 class="sh">${esc(COMP[lgKey]||lgKey)}</h1><div class="chips"><button data-back="1">‹ Standings</button><button class="on">This week</button></div>`;
+ const hd=lgHead(t,lgKey);
  $('#sd').innerHTML=hd+lgBody(g,t)}
 $('#sb').onclick=()=>{if(curEv)openStandings(cur,ctxKey(curEv))};
 $('#x2').onclick=()=>{$('#sheet2').classList.remove('open');render()};
 // freeze the page behind an open sheet (stops the iPhone toolbar/bounce from resizing the sheet at its very bottom edge)
-{const sheets=['#sheet','#sheet2','#sheet3','#sheet4'].map(q=>$(q)),sync=()=>document.documentElement.classList.toggle('lock',sheets.some(x=>x.classList.contains('open')));
+{const sheets=['#sheet','#sheet2','#sheet3','#sheet4','#sheet5'].map(q=>$(q)),sync=()=>document.documentElement.classList.toggle('lock',sheets.some(x=>x.classList.contains('open')));
  if(typeof MutationObserver!=='undefined')sheets.forEach(x=>new MutationObserver(sync).observe(x,{attributes:true,attributeFilter:['class']}));sync()}
 updatePins();render();backfillShort();backfillColor();
 {const old=Object.values(data).some(x=>Date.now()-x.ts>36e5||x.ev.some(e=>!('tv' in e)));if(TEAMS.length&&(!Object.keys(data).length||old))refresh()}
