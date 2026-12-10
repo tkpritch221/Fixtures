@@ -610,7 +610,8 @@ $('#sd').addEventListener('click',e=>{
  const t=TEAMS.find(x=>x.k===sTeam),ev=data[sTeam]?.ev.find(x=>key(x)===b.dataset.m);if(!ev)return;
  if(!(ev.done||ev.state==='post'||ev.state==='in')||ev.ppd)return;
  const wasDone=ev.done||ev.state==='post';
- if(!rev.has(b.dataset.m)){rev.add(b.dataset.m);ls.set('ft_rev',[...rev]);liveSeen.add(b.dataset.m);saveLive();updatePins();renderStandings();return}
+ const group=(b.dataset.rm||b.dataset.m).split(','),unseen=group.filter(k=>!rev.has(k));
+ if(unseen.length){unseen.forEach(k=>{rev.add(k);const g=data[sTeam]?.ev.find(x=>key(x)===k);if(!g||!(g.done||g.state==='post'))liveSeen.add(k)});ls.set('ft_rev',[...rev]);if(!wasDone)liveSeen.add(b.dataset.m);saveLive();updatePins();renderStandings();return}
  if(wasDone&&liveSeen.has(b.dataset.m)){liveSeen.delete(b.dataset.m);saveLive();updatePins()}
  else if(!wasDone&&!liveSeen.has(b.dataset.m)){liveSeen.add(b.dataset.m);saveLive()}
  openDetail(ev,true)});
@@ -1203,7 +1204,7 @@ function bracket(t,c){
   const cls=sub==='Advanced'?'W':sub==='Out'?'L':'';
   // a round's card opens its most recent finished game (for a series, the latest game)
   const tapKey=fin.length?key(fin[fin.length-1]):'';
-  return`<div class="bk"><div class="bkh">${esc(r.n)}</div><div class="bkc ${cls}"${tapKey?` data-m="${esc(tapKey)}"`:''}>${opp.ol?`<img src="${esc(opp.ol)}" alt="" onerror="this.remove()">`:''}<b>${esc(opp.on)}</b><span class="bkr">${res}</span>${sub?`<small>${sub}</small>`:''}</div></div>`}).join('<div class="bka">›</div>');
+  return`<div class="bk"><div class="bkh">${esc(r.n)}</div><div class="bkc ${cls}"${tapKey?` data-m="${esc(tapKey)}" data-rm="${esc(fin.map(key).join(','))}"`:''}>${opp.ol?`<img src="${esc(opp.ol)}" alt="" onerror="this.remove()">`:''}<b>${esc(opp.on)}</b><span class="bkr">${res}</span>${sub?`<small>${sub}</small>`:''}</div></div>`}).join('<div class="bka">›</div>');
  return`<h3>Path</h3><div class="bkw">${cols}</div>`}
 function openStandings(k,c){sTeam=k;sCtx=c;$('#sheet2').classList.add('open');$('#sheet2').scrollTop=0;renderStandings()}
 // scroll a row of pills so the selected one is visible (called after any pill row is drawn)
