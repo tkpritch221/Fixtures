@@ -170,6 +170,7 @@ tr+tr td{border-top:1px solid var(--line)}
 .lw{margin-top:6px}
 .lw .dh{font-size:13px;font-weight:700;color:var(--mute);margin:18px 4px 6px;text-transform:uppercase;letter-spacing:.04em}
 .lw .dh.today{color:var(--ac)}
+.revall{display:block;width:100%;margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ac);font:700 14px system-ui;font-family:inherit}
 .mgh{font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding:10px 0 2px}
 .lw .g{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;color:inherit;font-family:inherit;text-align:left;font-size:14px}
 .lw .g.tp{cursor:pointer}
@@ -450,7 +451,7 @@ function renderSettings(){
    <div class="cred">
     <h3>About &amp; Credits</h3>
     <p>Data comes from ESPN's public feeds, and team logos belong to the respective leagues and clubs. Your app preferences are stored only in this browser, with no accounts and no tracking. The app talks to no server other than ESPN's data feeds and image servers and the one hosting this page.</p>
-    <p>Designed by pritchyTim and built with Claude, in plain JavaScript, HTML, and CSS, with no outside libraries.</p>
+    <p>Built with Claude, in plain JavaScript, HTML, and CSS, with no outside libraries.</p>
     <p class="fine">Not affiliated with or endorsed by ESPN or any league or team. Feeds can change or disappear without notice, and data may be delayed or wrong.</p>
     <p class="fine">Version ${esc(RUNNING)}</p>
     <p class="by">by pritchyTim</p>
@@ -1215,7 +1216,8 @@ async function renderStandings(){
  // friendlies (matches-only tab): no table exists for them, so show just the team's matches in that competition
  if(cx[2]==='m'){$('#sd').innerHTML=hd+mt;showSelected();return}
  if(cx[2]==='p'){const b=bracket(t,cx[0]);$('#sd').innerHTML=hd+(b||'<div class="note">No games in this competition yet.</div>')+mt;showSelected();return}
- $('#sd').innerHTML=hd+'<div class="note">Loading table…</div>'+mt;showSelected();
+ // paint the pills now; hold the matches list back until the table is ready, so the page does not jump from short to long to short
+ $('#sd').innerHTML=hd+'<div class="note">Loading table…</div>';showSelected();
  let gs;
  if(t.sp==='football'&&!NCAA.has(t.lg[0])){const r=await Promise.all([getStand(t,cx[0],'?level=3'),getStand(t,cx[0],'')]);gs=[...(r[0]||[]),...(r[1]||[])]}
  else gs=(await getStand(t,cx[0],''))||[];
@@ -1268,8 +1270,11 @@ function lgBody(g,t){
  // today always gets a heading, so there is somewhere to open on even when nothing is scheduled
  if(!by[today])by[today]={d:now,g:[],empty:1};
  const days=Object.values(by).sort((a,b)=>a.d-b.d);
- return'<div class="lw">'+days.map(x=>{const td=x.d.toDateString()===today;
-  return`<div class="dh${td?' today':''}"${td?' id="lgToday"':''}>${td?'Today · ':''}${esc(x.d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))}</div>`+(x.empty?'<div class="note" style="margin:0 0 8px">No games today.</div>':x.g.map(e=>lgRow(e,ids.has(e.h.id)||ids.has(e.a.id))).join(''))}).join('')+'</div>'}
+ // games on this page whose score is still hidden (finished or live, not postponed): the only ones "Reveal all" touches
+  const hidden=g.filter(e=>(e.done||e.state==='post'||e.state==='in')&&!e.ppd&&!rev.has(key(e)));
+  const revealAll=hidden.length?`<button class="revall" data-revall="1">Reveal all ${hidden.length} result${hidden.length>1?'s':''}</button>`:'';
+  return'<div class="lw">'+days.map(x=>{const td=x.d.toDateString()===today;
+  return`<div class="dh${td?' today':''}"${td?' id="lgToday"':''}>${td?'Today · ':''}${esc(x.d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))}</div>`+(x.empty?'<div class="note" style="margin:0 0 8px">No games today.</div>':x.g.map(e=>lgRow(e,ids.has(e.h.id)||ids.has(e.a.id))).join(''))}).join('')+revealAll+'</div>'}
 // open with today at the top of the screen (last week sits above it, a scroll away)
 function lgToTop(){const el=document.querySelector('#lgToday'),sh=$('#sheet2');if(el&&el.offsetTop!=null&&sh)sh.scrollTop=Math.max(0,el.offsetTop-12)}
 let lgStage='w';
@@ -1315,6 +1320,12 @@ $('#sd').addEventListener('click',e=>{
  const lr=e.target.closest('[data-lr]');
  if(lr){e.stopPropagation();const k=lr.dataset.lr,ev=(lgCache[lgSp+':'+lgKey]?.g||[]).find(x=>key(x)===k);if(!ev)return;
   rev.add(k);ls.set('ft_rev',[...rev]);if(!(ev.done||ev.state==='post')){liveSeen.add(k);saveLive()}updatePins();
+  const t=TEAMS.find(x=>x.k===sTeam),sc=$('#sheet2').scrollTop;if(t)lgRedraw(t);$('#sheet2').scrollTop=sc;return}
+ // Reveal all: reveals only the games listed on this page (not the team's other results), then redraws in place
+ if(e.target.closest('[data-revall]')){
+  const g=lgCache[lgSp+':'+lgKey]?.g||[];
+  g.filter(x=>(x.done||x.state==='post'||x.state==='in')&&!x.ppd).forEach(x=>{const k=key(x);if(!rev.has(k)){rev.add(k);if(!(x.done||x.state==='post'))liveSeen.add(k)}});
+  ls.set('ft_rev',[...rev]);saveLive();updatePins();
   const t=TEAMS.find(x=>x.k===sTeam),sc=$('#sheet2').scrollTop;if(t)lgRedraw(t);$('#sheet2').scrollTop=sc;return}
  const lm=e.target.closest('[data-lm]');
  if(lm){const k=lm.dataset.lm,ev=(lgCache[lgSp+':'+lgKey]?.g||[]).find(x=>key(x)===k);
